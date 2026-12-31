@@ -135,7 +135,7 @@ export function campaign(el, arg, go) {
     back: () => go('title'), sel: (id) => { cur = id; draw(); }, see: (id) => openDetail(id), deck: () => go('deck', { back: () => go('campaign', cur) }), mode: (v) => { SET.campPts = +v || 0; save(); draw(); },
     play: async () => {
       if (!M.deckValid(S, S.deck)) { sfx('deny'); if (await ask(T('مجموعتك غير مكتملة', 'Your deck is not ready'), T('تحتاج 30 بطاقة تملكها، وفيها ميكا.', 'It needs 30 cards that you own, with at least one Mech.'), T('أصلحها الآن', 'Fix it now'))) go('deck', { back: () => go('campaign', cur) }); return; }
-      const { match } = await import('../app.js'), c = E.COMMANDERS[cur], r = await match({ opp: cur, pDeck: S.deck.slice(), eDeck: E.DECKS[c.deck].slice(), points: SET.campPts || 0, theme: THEME[c.sector || 0] });
+      const { match } = await import('../app.js'), c = E.COMMANDERS[cur], r = await match({ kind: 'campaign', opp: cur, pDeck: S.deck.slice(), eDeck: E.DECKS[c.deck].slice(), points: SET.campPts || 0, theme: THEME[c.sector || 0] });
       const w = r.quit ? 'e' : r.over.winner, xp0 = S.xp, had = L.every((x) => M.cleared(S, x)), z = M.settle(S, cur, w); save();
       await result(r, {});
       await reveal(z.win ? (z.first ? T('منطقة جديدة مفتوحة', 'The way is open') : T('غنائم المواجهة', 'Spoils')) : T('خرجت بشيء', 'Not empty-handed'), z.cards, z.fresh, prizeBar(z, xp0));

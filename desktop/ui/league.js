@@ -74,7 +74,7 @@ export function league(el, arg, go) {
     acc: () => { L_.lgAcceptOffer(L()); draw(); }, dec: () => { L_.lgDeclineOffer(L()); draw(); },
     play: async () => {
       const l = L(), pr = L_.lgPlayerPair(l), o = pr.a === 'p' ? pr.b : pr.a, { match } = await import('../app.js');
-      const r = await match({ opp: o, pDeck: l.decks.p.slice(), eDeck: l.decks[o].slice(), points: l.mode === 'points' ? l.ptsMax : 0, perk: Object.keys(l.perks).length ? l.perks : null, theme: ['rim', 'rim', 'foundry', 'citadel', 'citadel'][l.day - 1] });
+      const r = await match({ kind: 'league', opp: o, pDeck: l.decks.p.slice(), eDeck: l.decks[o].slice(), points: l.mode === 'points' ? l.ptsMax : 0, perk: Object.keys(l.perks).length ? l.perks : null, theme: ['rim', 'rim', 'foundry', 'citadel', 'citadel'][l.day - 1] });
       const res = r.quit ? { winner: 'b', ka: r.G.e.lost, kb: 3, da: r.G.p.stats.dmg, db: r.G.e.stats.dmg } : L_.lgResFromG(r.G), sc = L_.lgRecord(l, 'p', o, res); pr.done = 1; save();
       await result(r, { extra: `<div class="pz"><span>${ic('trophy')}<b class="num">+${sc.a}</b>${T('نقاط في الجدول', 'table points')}</span>${res.winner === 'a' && sc.why.length ? `<span>${sc.why.map((w) => T(...WHY[w])).join(' · ')}</span>` : ''}</div>` });
       go('league', { go: 1 });

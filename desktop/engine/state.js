@@ -3,13 +3,30 @@ import { ecmUp, nullSig, stand } from './armor.js';
 
 /* ---------- seeded randomness ---------- */
 export function mulberry(a) {
-  return function () {
+  const fn = function () {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  fn.state = () => a >>> 0;
+  return fn;
+}
+export function packGame(G) {
+  const { rng, ctl, fx, onLog, _resume, ...rest } = G;
+  const snap = JSON.parse(JSON.stringify(rest));
+  snap.rngState = rng && rng.state ? rng.state() : G.seed;
+  return snap;
+}
+export function unpackGame(snap) {
+  const G = JSON.parse(JSON.stringify(snap));
+  G.rng = mulberry(G.rngState != null ? G.rngState : G.seed);
+  delete G.rngState;
+  G.ctl = {};
+  G.fx = async () => {};
+  G._resume = true;
+  return G;
 }
 export function shuffle(G, a) {
   for (let i = a.length - 1; i > 0; i--) {

@@ -92,7 +92,7 @@ export function quick(el, _, go) {
     back: () => go('title'), opp: (v) => { st.opp = v; draw(); }, mode: (v) => { st.mode = v; draw(); }, pts: (v) => { st.pts = +v; draw(); },
     play: async () => {
       const { match } = await import('../app.js'), c = E.COMMANDERS[st.opp];
-      const r = await match({ opp: st.opp, pDeck: (deckValid(S, S.deck) ? S.deck : E.DECKS.Starter).slice(), eDeck: E.DECKS[c.deck].slice(), points: st.mode === 'points' ? st.pts : 0, theme: THEME[c.sector || 0] });
+      const r = await match({ kind: 'quick', opp: st.opp, pDeck: (deckValid(S, S.deck) ? S.deck : E.DECKS.Starter).slice(), eDeck: E.DECKS[c.deck].slice(), points: st.mode === 'points' ? st.pts : 0, theme: THEME[c.sector || 0] });
       await result(r, {}); go('quick');
     },
   });

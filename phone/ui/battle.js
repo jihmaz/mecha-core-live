@@ -1,7 +1,7 @@
 /* The duel, for a phone held upright: the deck fills the middle, the hand and the big button sit under the thumb.
    The engine runs the match; this file draws it, answers the player's decisions and plays the table effects. */
 import * as E from '../engine/index.js';
-import { $, $$, K, N, S, SET, STANCE, T, X, ask, bar, buzz, dialog, esc, hideTip, ic, isAr, keyStack, on, sfx, stN, toast, wait } from './core.js';
+import { $, $$, K, N, S, SET, STANCE, T, X, ask, bar, clearMatchSnap, saveMatchSnap, buzz, dialog, esc, hideTip, ic, isAr, keyStack, on, sfx, stN, toast, wait } from './core.js';
 import { GLOSS, ULT, ULTN, art, back, card, face, factsHtml, openDetail, pic, pos, tag } from './card.js';
 import { FX2D } from './fx2d.js';
 import { SHOW } from './show.js';
@@ -36,7 +36,7 @@ export class Battle {
     this.fitW = () => { if (!this.dead) this.hand(); };
     this.log = [];
     this.pick = null; // {kind:'slot'|'target', ...}
-    this.G = E.newGame({ seed: o.seed, pDeck: o.pDeck, eDeck: o.eDeck, eName: E.COMMANDERS[o.opp] ? E.COMMANDERS[o.opp].name : o.opp, pName: 'You', points: o.points, challenge: o.challenge, perk: o.perk });
+    this.G = o.resumeSnap ? E.unpackGame(o.resumeSnap) : E.newGame({ seed: o.seed, pDeck: o.pDeck, eDeck: o.eDeck, eName: E.COMMANDERS[o.opp] ? E.COMMANDERS[o.opp].name : o.opp, pName: 'You', points: o.points, challenge: o.challenge, perk: o.perk });
     this.G.fx = (t, d) => this.onFx(t, d);
     this.G.onLog = (l) => this.onLog(l);
     this.G.ctl.e = E.COMMANDERS[o.opp] && E.COMMANDERS[o.opp].thinks ? E.makeThinker(o.opp, { K: 6, H: 4, memory: true, seed: (this.G.seed % 1e6) + 1, breathe: () => new Promise((r) => setTimeout(r)) }) : E.makeAI(o.opp);
@@ -50,9 +50,26 @@ export class Battle {
     this.el.addEventListener('pointerdown', (e) => { if (!e.button && this.dock && !this.tossEl && !e.target.closest('.dock,.coach,.tool,[data-id],.hand .card,[data-pile]')) this.nudge(); this.dragStart(e); });
     this.render(); addEventListener('resize', this.fitW);
   }
+  saveCheckpoint() {
+    if (this.dead || !this.G || this.G.over || this.o.auto) return;
+    if (this.G.active !== 'p' || this.G.phase !== 'MAIN') return;
+    saveMatchSnap({
+      o: {
+        opp: this.o.opp,
+        theme: this.o.theme,
+        points: this.o.points || 0,
+        challenge: !!this.o.challenge,
+        perk: this.o.perk || null,
+        kind: this.o.kind || 'quick',
+        oppName: oppName(this.o.opp),
+      },
+      G: E.packGame(this.G),
+    });
+  }
   async run() {
     ambience('');
     const r = await E.runMatch(this.G);
+    clearMatchSnap();
     return { over: r, G: this.G };
   }
   destroy() { const i = keyStack.indexOf(this.key); if (i >= 0) keyStack.splice(i, 1); this.off(); this.unsheet(); removeEventListener('resize', this.fitW); this.fx2.kill(); this.el.remove(); hideTip(); this.dead = 1; }
@@ -63,6 +80,7 @@ export class Battle {
   render() {
     if (this.dead) return;
     this.half('e'); this.half('p'); this.mid(); this.top(); this.bar(); this.hand(); this.hint(); this.auras();
+    if (this.mode === 'main') this.saveCheckpoint();
   }
   /* one zone lying on the table */
   zone(pid, t, i, o) {
@@ -291,6 +309,7 @@ export class Battle {
   }
   /* ================= the player's decisions ================= */
   phaseWait(mode) {
+    if (mode === 'main') this.saveCheckpoint();
     this.mode = mode; this.busy = false; this.pick = null; this.hintT = null;
     if (mode === 'combat') { this.opts = E.attackOptions(this.G, 'p'); if (this.opts.why && E.canUlt(this.G, 'p')) { this.mode = null; toast(W(this.opts.why)); this.render(); return this.ms(500); } }
     this.render();

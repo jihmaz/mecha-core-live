@@ -84,7 +84,13 @@ export async function setup(G) {
 }
 /* ---------- the match loop ---------- */
 export async function runMatch(G) {
-  await setup(G);
+  if (G._resume) {
+    delete G._resume;
+    await takeTurn(G, G.active, true);
+    if (!G.over) G.active = OPP(G.active);
+  } else {
+    await setup(G);
+  }
   while (!G.over) {
     await takeTurn(G, G.active);
     if (G.over) break;
@@ -93,35 +99,37 @@ export async function runMatch(G) {
   await G.fx('over', G.over);
   return G.over;
 }
-export async function takeTurn(G, pid) {
+export async function takeTurn(G, pid, resumed = false) {
   const P = G[pid];
-  G.turn++;
-  G.phase = 'DRAW';
-  P.attacks = 0;
-  P.cmdSpent = false;
-  P.phaseFirst = true;
-  log(G, '— Turn ' + G.turn + ': ' + (pid === 'p' ? 'your turn' : G[pid].name) + ' —', pid, 'turn');
-  await G.fx('turn', { pid });
-  // a fallen Mech is replaced first, then the card is drawn; when nothing can replace it yet, the draw may still bring a Mech
-  if (!P.pri && P.lostAny && (loadedBays(P).length || P.hand.some(isMech))) {
-    await replacement(G, pid);
-    if (G.over) return;
-  }
-  // DRAW
-  if (G.turn > 2) {
-    await drawCards(G, pid, 1, 'turn');
-    if (G.over) return;
-  }
-  if (!P.pri && P.lostAny) {
-    await replacement(G, pid);
-    if (G.over) return;
-  }
-  // STANDBY
-  G.phase = 'STANDBY';
-  await G.fx('phase', { pid, phase: 'STANDBY' });
-  if (P.pri) {
-    await standby(G, pid);
-    if (G.over) return;
+  if (!resumed) {
+    G.turn++;
+    G.phase = 'DRAW';
+    P.attacks = 0;
+    P.cmdSpent = false;
+    P.phaseFirst = true;
+    log(G, '— Turn ' + G.turn + ': ' + (pid === 'p' ? 'your turn' : G[pid].name) + ' —', pid, 'turn');
+    await G.fx('turn', { pid });
+    // a fallen Mech is replaced first, then the card is drawn; when nothing can replace it yet, the draw may still bring a Mech
+    if (!P.pri && P.lostAny && (loadedBays(P).length || P.hand.some(isMech))) {
+      await replacement(G, pid);
+      if (G.over) return;
+    }
+    // DRAW
+    if (G.turn > 2) {
+      await drawCards(G, pid, 1, 'turn');
+      if (G.over) return;
+    }
+    if (!P.pri && P.lostAny) {
+      await replacement(G, pid);
+      if (G.over) return;
+    }
+    // STANDBY
+    G.phase = 'STANDBY';
+    await G.fx('phase', { pid, phase: 'STANDBY' });
+    if (P.pri) {
+      await standby(G, pid);
+      if (G.over) return;
+    }
   }
   // MAIN
   G.phase = 'MAIN';

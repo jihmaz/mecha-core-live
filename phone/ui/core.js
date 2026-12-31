@@ -16,6 +16,25 @@ export { unlock };
 export const SET = { lang: null, quality: null, fps: 60, shake: true, speed: 1, look: 'light', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, vMaster: 0.8, vSfx: 0.9, vAmb: 0.5, hints: true, confirmEnd: true, textBig: false, buzz: true };
 export const S = {}; // campaign save: cr, xp, col, deck, prog, lgb, lg, rec
 const KEY = 'mecha-core-mobile-v1';
+const MATCH_KEY = 'mecha-core-active-match-v1';
+export function saveMatchSnap(data) {
+  try { localStorage.setItem(MATCH_KEY, JSON.stringify({ v: 1, at: Date.now(), ...data })); } catch {}
+}
+export function loadMatchSnap() {
+  try {
+    const raw = localStorage.getItem(MATCH_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 1 || !d.G || !d.o || d.G.over || Date.now() - (d.at || 0) > 86400000) {
+      localStorage.removeItem(MATCH_KEY);
+      return null;
+    }
+    return d;
+  } catch { return null; }
+}
+export function clearMatchSnap() {
+  try { localStorage.removeItem(MATCH_KEY); } catch {}
+}
 /* Progress is kept on this phone, and beside the page itself when it is opened in Claude (a private copy only its owner can read),
    so it is still there on another device or after the browser's data is cleared. `at` moves only when the progress itself does. */
 let kept = '', at = 0, cloud = null, cloudT = 0, cloudBusy = 0;
