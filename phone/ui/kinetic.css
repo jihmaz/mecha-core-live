@@ -1,0 +1,411 @@
+/* ==========================================================================
+   MECHA-CORE — Brand-Faithful Kinetic Flat HUD & Native Desktop App Layer
+   Preserves 100% of MECHA-CORE's identity:
+     - Cool Steel Launch Deck (#b9c6d6 + field/deck.webp)
+     - Armor Charcoal (#14171d / #1d222b) & Crisp Armor White (#f4f7fb)
+     - Signature Core Orange (#e8641b) + Reactor Blue (#2f6bea / #35c8ff)
+   Adds:
+     1) Custom MECHA-CORE Tactical SVG Cursors (chevron, lock pointer, target reticle)
+     2) Tactile Flat-Cel vitality & native desktop app polish (hard ink lips,
+        slanted headers, desktop scrollbars, lively hand card lift, crisp HUD tools)
+     3) Preserves calm battle arena & Thin-Line Flat Stance Arc (0.34rem).
+   ========================================================================== */
+:root{
+  --ink-hard:#0a0e15;
+  --or-lip:#a33e09;
+  --or-hi:#ff9c57;
+  --bl-lip:#173d99;
+  --bl-hi:#6fa3ff;
+  --w-slab:#f4f7fb;
+  --w-lip:#c3cedc;
+  /* Custom Tactical Mecha SVG Cursors (crisp 28x28 & 32x32, zero JS lag) */
+  --cur-default:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L22 12 L13.5 14.5 L10 23 Z' fill='%23f4f7fb' stroke='%230a0e15' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M5.6 5.2 L18.5 11.7 L12.5 13.5 Z' fill='%23dce5f0'/%3E%3Cpath d='M13.8 14.8 L19.5 20.5 L17.4 22.6 L11.7 16.9 Z' fill='%23e8641b' stroke='%230a0e15' stroke-width='1.5'/%3E%3C/svg%3E") 3 2, auto;
+  --cur-pointer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L22 12 L13.5 14.5 L10 23 Z' fill='%23e8641b' stroke='%230a0e15' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M5.5 4.8 L17.5 11.2 L11.8 12.9 Z' fill='%23ff9c57'/%3E%3Crect x='14' y='15' width='5' height='5' transform='rotate(45 16.5 17.5)' fill='%23f4f7fb' stroke='%230a0e15' stroke-width='1.4'/%3E%3C/svg%3E") 3 2, pointer;
+  --cur-aim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%230a0e15' stroke-width='3.6' stroke-linecap='square'%3E%3Cpath d='M5 11 V5 H11 M21 5 H27 V11 M27 21 V27 H21 M11 27 H5 V21'/%3E%3Cpath d='M16 2 V9 M16 23 V30 M2 16 H9 M23 16 H30'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ff6b1a' stroke-width='1.8' stroke-linecap='square'%3E%3Cpath d='M5 11 V5 H11 M21 5 H27 V11 M27 21 V27 H21 M11 27 H5 V21'/%3E%3Cpath d='M16 2 V9 M16 23 V30 M2 16 H9 M23 16 H30'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23ffffff' stroke='%230a0e15' stroke-width='1.2'/%3E%3C/svg%3E") 16 16, crosshair;
+  --cur-deny:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L20 11 L12.5 13.5 L9.5 21 Z' fill='%236c7788' stroke='%230a0e15' stroke-width='1.8'/%3E%3Ccircle cx='19' cy='19' r='5.5' fill='%2314171d' stroke='%23cf3226' stroke-width='2'/%3E%3Cpath d='M15.5 15.5 L22.5 22.5' stroke='%23cf3226' stroke-width='2'/%3E%3C/svg%3E") 3 2, not-allowed;
+}
+
+/* ---- Apply Custom Mecha Cursors on Desktop Pointer Devices ---- */
+@media (pointer: fine){
+  html,body,#app{cursor:var(--cur-default)}
+  a,button,[role="button"],[data-a],.card,.opc,.tab,.slot.can,.slot.live,.dock button,.sr,label,select,input[type="range"],.hr-n,.tool,.mi{
+    cursor:var(--cur-pointer)!important;
+  }
+  .slot.aim,.slot.aim *,[data-a^="aim"],[data-a^="aim"] *,.tgt,.tgt *{
+    cursor:var(--cur-aim)!important;
+  }
+  button:disabled,.btn:disabled,.off,.soon{
+    cursor:var(--cur-deny)!important;
+  }
+  input[type="text"],input[type="search"],textarea{cursor:text!important}
+}
+
+/* ---- Native Desktop Scrollbars & Selection Polish ---- */
+*{scrollbar-width:thin;scrollbar-color:#3a4456 #12161f}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#12161f;border-left:1px solid #0a0e15}
+::-webkit-scrollbar-thumb{background:#3a4456;border:1px solid #0a0e15}
+::-webkit-scrollbar-thumb:hover{background:var(--or)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+body{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+
+/* ---- Subtle Lively Launch-Deck Speedlines & Blueprint Scan ---- */
+@keyframes deckDrift{
+  0%{background-position:0 0,0 0}
+  100%{background-position:14.9rem 0,0 0}
+}
+.felt::before{
+  display:block!important;
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(-22deg,transparent 0 4.4rem,#ffffff2b 4.4rem 4.65rem,transparent 4.65rem 10.5rem),
+    repeating-linear-gradient(68deg,transparent 0 7rem,#0a0e1508 7rem 7.15rem);
+  animation:deckDrift 28s linear infinite;
+}
+[data-look=dark] .felt::before{
+  background:
+    repeating-linear-gradient(-22deg,transparent 0 4.4rem,#ffffff0b 4.4rem 4.6rem,transparent 4.6rem 10.5rem),
+    repeating-linear-gradient(68deg,transparent 0 7rem,#ffffff06 7rem 7.15rem);
+}
+[data-calm="1"] .felt::before{animation:none!important}
+@media (prefers-reduced-motion:reduce){.felt::before{animation:none!important}}
+
+/* ---- Tactile Flat-Cel Buttons (zero muddy shadows, hard bottom lip + top highlight) ---- */
+.btn:where(:not(#bt *)){
+  border:.14rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.26rem 0 var(--ink-hard),inset 0 .12rem 0 #ffffff24;
+  font-weight:700;
+  transition:transform .09s cubic-bezier(.2,.8,.2,1),background-color .1s ease,color .1s ease,box-shadow .09s ease;
+}
+.btn:hover:where(:not(#bt *)){transform:translateY(-.14rem);background:#262e3c}
+.btn:active:where(:not(#bt *)){transform:translateY(.1rem);box-shadow:inset 0 -.1rem 0 var(--ink-hard)}
+.btn.pri:where(:not(#bt *)){
+  background:var(--or)!important;color:#fff!important;
+  border-color:var(--ink-hard)!important;
+  box-shadow:inset 0 -.3rem 0 var(--or-lip),inset 0 .14rem 0 var(--or-hi);
+}
+.btn.pri:hover:where(:not(#bt *)){background:#f57429!important}
+.btn.ghost:where(:not(#bt *)){
+  background:var(--w-slab)!important;color:#14171d!important;
+  border-color:var(--ink-hard)!important;
+  box-shadow:inset 0 -.24rem 0 var(--w-lip);
+}
+.btn.ghost:hover:where(:not(#bt *)){background:#ffffff!important;color:#0a0e15!important}
+[data-look=dark] .btn.ghost:where(:not(#bt *)){
+  background:#1f2632!important;color:#eef2f7!important;
+  box-shadow:inset 0 -.24rem 0 var(--ink-hard),inset 0 .1rem 0 #ffffff1c;
+}
+.btn.danger:where(:not(#bt *)){
+  background:#cf3226!important;color:#fff!important;
+  box-shadow:inset 0 -.28rem 0 #7f1912,inset 0 .12rem 0 #ff857a;
+}
+
+/* ---- Native Desktop Battle HUD Micro-Polish (keeps table calm & Stance Arc untouched!) ---- */
+#bt .tool{
+  border:.12rem solid var(--ink-hard);
+  box-shadow:inset 0 -.18rem 0 var(--ink-hard),inset 0 .08rem 0 #ffffff1a;
+  transition:transform .09s ease,background-color .1s ease,border-color .1s ease;
+}
+#bt .tool:hover{
+  transform:translateY(-.1rem);
+  background:var(--or)!important;color:#fff!important;
+  box-shadow:inset 0 -.18rem 0 var(--or-lip),inset 0 .08rem 0 var(--or-hi);
+}
+#bt .tool:active{transform:translateY(.06rem)}
+#bt .acts .btn{
+  border:.14rem solid var(--ink-hard);
+  box-shadow:inset 0 -.22rem 0 var(--ink-hard),inset 0 .1rem 0 #ffffff22;
+  transition:transform .09s cubic-bezier(.2,.8,.2,1),background-color .1s ease;
+}
+#bt .acts .btn.pri{
+  box-shadow:inset 0 -.24rem 0 var(--or-lip),inset 0 .12rem 0 var(--or-hi);
+}
+#bt .acts .btn:not(:disabled):hover{transform:translateY(-.12rem)}
+#bt .acts .btn:not(:disabled):active{transform:translateY(.08rem)}
+
+/* Keep native fan positioning (var(--x), var(--y), var(--r)) intact; only refine hover crispness */
+@media (hover: hover){
+  #bt .hand .card{
+    transition:transform .15s cubic-bezier(.2,.9,.3,1),filter .12s ease;
+  }
+  #bt .hand .card:hover .vi,#bt .hand .card.up .vi{
+    box-shadow:0 0 0 .14rem var(--or),0 .6rem 1.2rem #00000055;
+  }
+}
+
+/* Crisp keyboard badge pills */
+.kbd{
+  border:.12rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.16rem 0 var(--ink-hard);
+  font-weight:700;
+}
+
+/* ---- Screen Header Bar: Reactor Blue Back CTA + Slanted Title + Framed Purse ---- */
+.hd:where(:not(#bt *)){
+  padding-inline:2rem;gap:1.1rem;
+}
+.hd [data-a="back"]:where(:not(#bt *)){
+  background:var(--bl)!important;color:#fff!important;
+  border:.16rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.26rem 0 var(--bl-lip),inset 0 .12rem 0 var(--bl-hi)!important;
+  clip-path:polygon(.65rem 0,100% 0,calc(100% - .65rem) 100%,0 100%)!important;
+  padding-inline:1.5rem;
+}
+.hd [data-a="back"]:hover:where(:not(#bt *)){background:#3878f5!important}
+.hd h1:where(:not(#bt *)){
+  background:var(--pn);color:#fff;padding:.4rem 1.4rem;
+  border:.14rem solid var(--ink-hard);
+  border-inline-start:.36rem solid var(--or);
+  clip-path:polygon(.55rem 0,100% 0,calc(100% - .55rem) 100%,0 100%);
+  font-size:1.75rem;line-height:1.25;
+}
+.hd .res-l:where(:not(#bt *)){
+  background:var(--pn);color:#fff;padding:.45rem 1.2rem;
+  border:.14rem solid var(--ink-hard);border-bottom:.28rem solid var(--ink-hard);
+  border-inline-start:.3rem solid var(--bl);
+  clip-path:polygon(.55rem 0,100% 0,calc(100% - .55rem) 100%,0 100%);
+}
+
+/* ---- Main Menu: High-Contrast Crisp White Armor Slabs + Core-Orange Primary CTA ---- */
+.title .mm{gap:.42rem!important}
+.title .mm button{
+  background:var(--w-slab)!important;color:#14171d!important;
+  border:.15rem solid var(--ink-hard)!important;
+  border-inline-start:.42rem solid var(--or)!important;
+  box-shadow:inset 0 -.26rem 0 var(--w-lip);
+  clip-path:polygon(0 0,calc(100% - .85rem) 0,100% .85rem,100% 100%,.85rem 100%,0 calc(100% - .85rem))!important;
+  padding:.68rem 1.15rem!important;
+  transition:transform .11s cubic-bezier(.2,.8,.2,1),background-color .1s ease,color .1s ease,border-color .1s ease!important;
+}
+[dir=ltr] .title .mm button{
+  clip-path:polygon(.85rem 0,100% 0,100% calc(100% - .85rem),calc(100% - .85rem) 100%,0 100%,0 .85rem)!important;
+}
+.title .mm button small{color:#475466!important;font-weight:500}
+.title .mm button .gi{color:var(--or)!important}
+.title .mm button:hover,.title .mm button:focus-visible{
+  background:var(--pn)!important;color:#fff!important;
+  border-inline-start-color:var(--bl-hi)!important;
+  box-shadow:inset 0 -.26rem 0 var(--ink-hard)!important;
+  transform:translateX(-.35rem);
+}
+[dir=ltr] .title .mm button:hover,[dir=ltr] .title .mm button:focus-visible{
+  transform:translateX(.35rem);
+}
+.title .mm button:hover small,.title .mm button:focus-visible small{color:#c6d2e0!important}
+.title .mm button:hover .gi,.title .mm button:focus-visible .gi{color:var(--or-hi)!important}
+
+.title .mm button.big{
+  background:var(--or)!important;color:#fff!important;
+  border:.18rem solid var(--ink-hard)!important;
+  border-inline-start:.45rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.34rem 0 var(--or-lip),inset 0 .14rem 0 var(--or-hi)!important;
+  padding-block:.95rem!important;margin-bottom:.55rem!important;
+}
+.title .mm button.big:hover{background:#f57429!important;border-inline-start-color:#fff!important}
+.title .mm button.big .gi{color:#fff!important}
+
+[data-look=dark] .title .mm button:not(.big){
+  background:#1a202a!important;color:#eef2f7!important;
+  box-shadow:inset 0 -.26rem 0 var(--ink-hard);
+}
+[data-look=dark] .title .mm button:not(.big) small{color:#a8b5c5!important}
+
+/* Hero nameplate pill */
+.hr-n{
+  border:.16rem solid var(--ink-hard)!important;
+  border-inline-start:.35rem solid var(--or)!important;
+  box-shadow:inset 0 -.24rem 0 var(--ink-hard);
+  transition:transform .1s ease,background-color .1s ease;
+}
+.hr-n:hover{transform:translateY(-.12rem);background:var(--or)!important;color:#fff!important}
+
+/* Footer bar */
+.foot>span:first-child{
+  background:var(--pn);color:#eef2f7;padding:.35rem 1rem;
+  border:.14rem solid var(--ink-hard);border-inline-start:.3rem solid var(--or);
+  clip-path:polygon(.45rem 0,100% 0,calc(100% - .45rem) 100%,0 100%);
+}
+
+/* ---- Panels, Cards, Commander Tiles, Segmented Controls & Tabs ---- */
+.pan:where(:not(#bt *)){
+  border:.16rem solid var(--ink-hard)!important;
+  border-top:.32rem solid var(--or)!important;
+  box-shadow:inset 0 -.24rem 0 var(--ink-hard);
+}
+.opc:where(:not(#bt *)){
+  border:.15rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.26rem 0 var(--ink-hard);
+  transition:transform .1s cubic-bezier(.2,.8,.2,1),background-color .1s ease;
+}
+.opc:hover:where(:not(#bt *)){transform:translateY(-.18rem);background:#252c38}
+.opc.on:where(:not(#bt *)){
+  background:var(--or)!important;color:#fff!important;
+  box-shadow:inset 0 -.28rem 0 var(--or-lip),inset 0 .12rem 0 var(--or-hi)!important;
+}
+.opc.on small:where(:not(#bt *)){color:#fff1e6!important}
+
+.seg:where(:not(#bt *)){gap:.2rem}
+.seg button:where(:not(#bt *)){
+  border:.14rem solid var(--ink-hard)!important;
+  background:#11151d;color:#b8c5d4;font-weight:700;
+  clip-path:polygon(.4rem 0,100% 0,calc(100% - .4rem) 100%,0 100%);
+  margin-inline-start:0!important;padding-inline:1.25rem!important;
+  transition:background-color .1s ease,color .1s ease;
+}
+.seg button.on:where(:not(#bt *)){
+  background:var(--bl)!important;color:#fff!important;
+  box-shadow:inset 0 -.2rem 0 var(--bl-lip),inset 0 .1rem 0 var(--bl-hi);
+}
+
+.tab:where(:not(#bt *)),.tys button:where(:not(#bt *)){
+  border:.15rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.22rem 0 var(--ink-hard);
+  font-weight:700;
+  transition:transform .09s ease,background-color .1s ease;
+}
+.tab:hover:where(:not(#bt *)),.tys button:hover:where(:not(#bt *)){transform:translateY(-.08rem)}
+.tab.on:where(:not(#bt *)),.tys button.on:where(:not(#bt *)){
+  background:var(--or)!important;color:#fff!important;
+  box-shadow:inset 0 -.24rem 0 var(--or-lip),inset 0 .12rem 0 var(--or-hi)!important;
+}
+
+/* ---- Framed Kinetic Tactical Modals (.dlg-in) — Orange Header/Footer Bands + Hex Close ---- */
+.dlg:not(.rvd):not(.fin){background:rgba(10,14,22,.64);backdrop-filter:none}
+.dlg:not(.rvd):not(.fin) .dlg-in{
+  background:
+    radial-gradient(#ffffff0d 1px,transparent 1px) 0 0/12px 12px,
+    var(--pn)!important;
+  border:.2rem solid var(--ink-hard)!important;
+  border-top:.55rem solid var(--or)!important;
+  border-bottom:.42rem solid var(--or)!important;
+  box-shadow:inset 0 0 0 .12rem #ffffff1c!important;
+}
+.dlg:not(.rvd):not(.fin) .dlg-in>h2{
+  background:var(--w-slab);color:#14171d;
+  padding:.55rem 1.4rem;margin:-.4rem 0 1.2rem;
+  border:.15rem solid var(--ink-hard);
+  border-inline-start:.45rem solid var(--bl);
+  clip-path:polygon(.6rem 0,100% 0,calc(100% - .6rem) 100%,0 100%);
+  font-size:1.65rem;
+}
+.dlg .x{
+  background:var(--w-slab)!important;color:#14171d!important;
+  border:.15rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.2rem 0 var(--w-lip);
+  clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);
+}
+.dlg .x:hover{background:var(--or)!important;color:#fff!important;box-shadow:inset 0 -.2rem 0 var(--or-lip)}
+
+/* In-match rules modal formatting (X5) */
+.rules-m{display:flex;flex-direction:column;gap:.75rem;max-height:54vh;padding-inline:.2rem}
+.rules-m .r-it{background:#12161f;border:.12rem solid var(--ink-hard);border-inline-start:.32rem solid var(--or);padding:.8rem 1rem}
+.rules-m .r-it h3{font-size:1.15rem;color:#fff;margin-bottom:.25rem;display:flex;align-items:center;gap:.45rem}
+.rules-m .r-it h3 .gi{color:var(--or)}
+.rules-m .r-it p{font-size:.96rem;line-height:1.55;color:#cfd9e5}
+
+/* Phone-specific tweaks for MECHA-CORE Brand-Faithful Kinetic Flat HUD */
+.hd .bk:where(:not(#bt *)){
+  background:var(--bl)!important;color:#fff!important;
+  border:.16rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.24rem 0 var(--bl-lip),inset 0 .1rem 0 var(--bl-hi)!important;
+  clip-path:polygon(.55rem 0,100% 0,calc(100% - .55rem) 100%,0 100%)!important;
+}
+.hd h1:where(:not(#bt *)){font-size:1.7rem;padding:.35rem 1.1rem}
+.title .mm button{
+  padding:.45rem 1.1rem!important;min-height:5.8rem!important;
+}
+.title .mm button.big{min-height:6.8rem!important;margin-bottom:.2rem!important}
+.tl5 .tool,.lv5{
+  border:.14rem solid var(--ink-hard)!important;
+  box-shadow:inset 0 -.2rem 0 var(--ink-hard);
+}
+
+/* ==========================================================================
+   Tactical Radar Stance Wheel (.rdr-3) — 3 Equal 120° Thirds Filling the Circle
+   ========================================================================== */
+.bow.rdr-3{--rc:#5fb8ff}
+.bow.rdr-3 .sr-svg{position:absolute;left:0;translate:-50% -50%;overflow:visible;pointer-events:none}
+.bow.rdr-3 .sr-rd0{fill:#06101a42;stroke:var(--rc);stroke-width:1.4;transition:stroke .16s ease}
+.bow.rdr-3 .sr-rd1{fill:#06101a30;stroke:var(--rc);stroke-width:1.1;stroke-opacity:.5;transition:stroke .16s ease}
+.bow.rdr-3 .sr-rdt{fill:none;stroke:#dce8f5;stroke-width:1;stroke-opacity:.62}
+.bow.rdr-3 .sr-ret{stroke:var(--rc);stroke-opacity:.42;stroke-width:1.15}
+.bow.rdr-3 .sr-rdc{fill:none;stroke:var(--rc);stroke-width:1.3;stroke-opacity:.52;transition:stroke .16s ease}
+
+/* Interactive 120° full-third radar wedges */
+.bow.rdr-3 .sr-sec{
+  pointer-events:auto;
+  transition:fill .14s ease,stroke .14s ease,stroke-width .14s ease,opacity .14s ease;
+}
+.bow.rdr-3 .sr-sec.assault{fill:#261410e0;stroke:#ff7a5a;stroke-width:1.25;stroke-opacity:.85}
+.bow.rdr-3 .sr-sec.aegis{fill:#102033e0;stroke:#5fb8ff;stroke-width:1.25;stroke-opacity:.85}
+.bow.rdr-3 .sr-sec.evasive{fill:#0c2921e0;stroke:#5ef0c0;stroke-width:1.25;stroke-opacity:.85}
+.bow.rdr-3 .sr-sec.assault.hot{fill:#c74316eb;stroke:#fff;stroke-width:2.2}
+.bow.rdr-3 .sr-sec.aegis.hot{fill:#1f5ec7eb;stroke:#fff;stroke-width:2.2}
+.bow.rdr-3 .sr-sec.evasive.hot{fill:#117d5deb;stroke:#fff;stroke-width:2.2}
+.bow.rdr-3 .sr-sec.dis{opacity:.32;stroke-dasharray:4 3;pointer-events:none}
+
+/* Rotating radar sweep beam (above wedges, below labels) */
+.bow.rdr-3 .sr-rdb{transform-origin:0 0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.9,.3,1)}
+.bow.rdr-3 .sr-rdw{fill:var(--rc);opacity:.22;transition:fill .16s ease}
+.bow.rdr-3 .sr-rdl{stroke:#fff;stroke-width:2.1;stroke-linecap:round;opacity:.92}
+.bow.rdr-3 .sr-rdh{fill:#fff}
+
+/* Radar status pill above top rim */
+.bow.rdr-3 .sr-rdn{
+  position:absolute;left:0;translate:-50% 0;
+  display:flex;align-items:center;white-space:nowrap;
+  font:700 1.2rem/1.45 Chg;color:#fff;
+  background:#0a1019f4;border:.12rem solid var(--rc);
+  box-shadow:inset 0 -.18rem 0 #05080d;
+  pointer-events:none;transition:border-color .16s ease;
+}
+.bow.rdr-3 .sr-rdn span{padding:.18rem .85rem}
+.bow.rdr-3 .sr-rdn em{font-style:normal;background:var(--rc);color:#091018;padding:.18rem .85rem;font-weight:800;transition:background-color .16s ease}
+
+/* Compact centered stance label directly inside each 120° wedge */
+.bow.rdr-3 button.sr{
+  position:absolute;width:auto!important;height:auto!important;margin:0!important;
+  translate:-50% -50%;
+  display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  padding:.35rem .65rem;border:0;background:none;
+  color:#eef4fc;text-align:center;pointer-events:auto;
+}
+.bow.rdr-3 button.sr .sr-hd{
+  display:flex;align-items:center;justify-content:center;gap:.38rem;white-space:nowrap;
+}
+.bow.rdr-3 button.sr .gy{
+  position:static;width:auto;height:auto;font-size:1.55rem;line-height:1;
+  color:#fff;display:inline-flex;align-items:center;
+}
+.bow.rdr-3 button.sr.assault:not(.hot) .gy{color:#ff8f6b}
+.bow.rdr-3 button.sr.aegis:not(.hot) .gy{color:#7cc7ff}
+.bow.rdr-3 button.sr.evasive:not(.hot) .gy{color:#76f7cc}
+.bow.rdr-3 button.sr b{
+  display:inline-flex;align-items:center;gap:.35em;
+  font:700 1.42rem/1.15 Chg;color:#fff;
+  text-shadow:0 .12rem .22rem #050910cc;
+}
+.bow.rdr-3 button.sr b small{
+  font:700 .6em/1.15 Chg;color:#0a1018;background:#fff;
+  padding:.05em .4em;
+}
+.bow.rdr-3 button.sr .sr-meta{
+  display:flex;flex-direction:column;align-items:center;gap:.05rem;
+  font:600 .95rem/1.25 Plex;color:#dbe7f5;white-space:nowrap;
+  text-shadow:0 .1rem .2rem #050910dd;
+}
+.bow.rdr-3 button.sr .sr-meta em{font-style:normal;display:inline-flex;align-items:center;gap:.22rem}
+.bow.rdr-3 button.sr .sr-meta em i{font-style:normal;font-weight:800;color:#7dffce}
+.bow.rdr-3 button.sr .sr-meta em.c{color:#c9d6e5}
+.bow.rdr-3 button.sr .sr-meta em.c i{color:#ff9b7a}
+.bow.rdr-3 button.sr.hot .sr-meta{color:#fff}
+.bow.rdr-3 button.sr.hot .sr-meta em.c{color:#f4f8ff}
+.bow.rdr-3 button.sr.dis{opacity:.42;cursor:default}
+.calm .bow.rdr-3 *{transition:none!important}
+
+/* Phone sizing for Full-Circle 3x120° Radar Stance Wheel */
+.bow.rdr-3 button.sr .gy{font-size:1.4rem}
+.bow.rdr-3 button.sr b{font-size:1.32rem}
+.bow.rdr-3 button.sr .sr-meta{font-size:.9rem}
+.bow.rdr-3 .sr-rdn{font-size:1.12rem}
