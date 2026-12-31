@@ -578,7 +578,7 @@ export async function aiMain(G, pid, PR) {
       if (c.fd) await install(G, pid, hi, 'S', i, false);
       else if (c.cost <= m.nrg) await install(G, pid, hi, 'S', i, true);
     } else {
-      const up = c.kind === 'REACTION' || c.kind === 'DECOY' ? false : c.cost <= m.nrg - Math.max(3, reserve(G, pid)) && !(c.kind === 'ENERGY_SIPHON' && charging(G, OPP(pid))) && G.rng() < 0.3;
+      const up = c.kind === 'REACTION' || c.kind === 'DECOY' ? false : (['CORE_RECOVERY', 'WELD_SYNC', 'PLATE_BATTERY', 'OVERCLOCK_BUS'].includes(c.kind) && c.cost <= m.nrg) || (c.cost <= m.nrg - Math.max(3, reserve(G, pid)) && !(c.kind === 'ENERGY_SIPHON' && charging(G, OPP(pid))) && G.rng() < 0.3);
       await install(G, pid, hi, 'S', i, up);
     }
   }
@@ -640,6 +640,10 @@ export function pickSystem(G, pid, PR) {
           REACTION: 6,
           DECOY: 6,
           TARGETING: 6,
+          CORE_RECOVERY: 9,
+          WELD_SYNC: 8,
+          PLATE_BATTERY: 8,
+          OVERCLOCK_BUS: 9,
           RADAR: 3,
           DEEP_SCAN: 3,
           REPAIR: m.hull < m.maxHull ? 5 : 2,

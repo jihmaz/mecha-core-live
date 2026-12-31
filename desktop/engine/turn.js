@@ -335,6 +335,19 @@ export async function standby(G, pid) {
       log(G, nm(m.cid) + ' welds its weakest plate: +1 integrity.', pid, 'good');
     }
   }
+  if (m.S.some((s, idx) => s && s.on && !stunned(m, 'S', idx) && C(s.cid).kind === 'PLATE_BATTERY') && m.A.some((x) => x && x.integ > 0)) {
+    m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+    const dmgd = m.A.filter((x) => x && x.integ > 0 && x.integ < x.max).sort((a, b) => a.integ - b.integ)[0];
+    if (dmgd) dmgd.integ++;
+  }
+  if (m.S.some((s, idx) => s && s.on && !stunned(m, 'S', idx) && C(s.cid).kind === 'OVERCLOCK_BUS')) {
+    const liveS = m.S.filter((s, idx) => s && s.on && !stunned(m, 'S', idx)).length;
+    if (liveS >= 2) {
+      m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+      const opp = G[O].pri;
+      if (opp && opp.hull > 1) opp.hull -= 1;
+    }
+  }
   if (m.trait === 'Nanite Synthesis' && m.hull < m.maxHull && m.A.some((s) => s && s.integ > 0)) {
     m.hull++;
     log(G, 'Nanite Synthesis: +1 hull.', pid, 'good');
@@ -398,7 +411,8 @@ export async function standby(G, pid) {
       log(G, nm(s.cid) + ' waits: the enemy Mech is charging.', pid);
       continue;
     }
-    let cost = c.cost + (s.extra || 0) + (aura(P, 'bootTax') ? 2 : 0);
+    const busOn = m.S.some((q, j) => j !== i && q && q.on && !stunned(m, 'S', j) && C(q.cid).kind === 'OVERCLOCK_BUS');
+    let cost = Math.max(0, c.cost + (s.extra || 0) + (aura(P, 'bootTax') ? 2 : 0) - (busOn ? 1 : 0));
     if (m.nrg < cost) {
       log(G, nm(s.cid) + ' stays dormant (needs ' + cost + ' NRG).', pid);
       continue;
@@ -577,14 +591,38 @@ export async function bootSystem(G, pid, i) {
     P.grave.push(s.cid);
     m.S[i] = null;
   };
+  const busOn = m.S.some((q, j) => j !== i && q && q.on && !stunned(m, 'S', j) && C(q.cid).kind === 'OVERCLOCK_BUS');
+  if (busOn && E.pri && E.pri.hull > 0) await hullHit(G, O, 2, { pierce: 1, src: 'overclockbus' });
   let msg = c.name + ' boots';
   switch (c.kind) {
+    case 'CORE_RECOVERY': {
+      const g = Math.min(2, m.maxNrg - m.nrg);
+      m.nrg += g;
+      msg += ': +' + g + ' NRG. Welded cores return to hand on fall.';
+      break;
+    }
+    case 'WELD_SYNC':
+      msg += ': future welds heal +3 hull and +2 NRG.';
+      break;
+    case 'PLATE_BATTERY':
+      msg += ': standby +1 NRG and +1 plate repair while armored.';
+      break;
+    case 'OVERCLOCK_BUS':
+      msg += ': draw 1, other boots -1 NRG and 2 pierce.';
+      await drawCards(G, pid, 1, 'Sync Overclock Bus');
+      break;
     case 'RADAR':
       msg += ' — enemy stealth is readable.';
+      if (c.gain) {
+        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        m.nrg += g;
+        msg += ' +' + g + ' NRG.';
+      }
       break;
     case 'DEEP_SCAN': {
       const n = revealAll(G, O, { hangar: false });
       msg += ': ' + n + ' enemy modules exposed.';
+      if (c.gain) { const g = Math.min(c.gain, m.maxNrg - m.nrg); m.nrg += g; msg += ' +' + g + ' NRG.'; }
       if (c.draw) {
         msg += ' Draw ' + c.draw + '.';
         log(G, msg, pid);
@@ -606,11 +644,21 @@ export async function bootSystem(G, pid, i) {
       break;
     case 'TARGETING':
       msg += ': +' + c.amt + ' damage on mounted weapons.';
+      if (c.scrapGain && P.grave.length >= 3) {
+        const g = Math.min(c.scrapGain, m.maxNrg - m.nrg);
+        m.nrg += g;
+        msg += ' +' + g + ' NRG from scrap.';
+      }
       break;
     case 'REPAIR': {
       const h = Math.min(c.amt, m.maxHull - m.hull);
       m.hull += h;
       msg += ': +' + h + ' hull.';
+      if (c.cleanse) {
+        m.heat = 0;
+        m.cor = 0;
+        msg += ' Heat Lock & Corrosion cleared.';
+      }
       break;
     }
     case 'DRAW_CARDS':
@@ -622,6 +670,11 @@ export async function bootSystem(G, pid, i) {
     case 'FIELD_SALVAGE': {
       const id = salvage(P, G);
       msg += id ? ': ' + nm(id) + ' back to hand.' : ': nothing to salvage.';
+      if (c.gain) {
+        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        m.nrg += g;
+        msg += ' +' + g + ' NRG.';
+      }
       free();
       break;
     }

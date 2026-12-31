@@ -2670,6 +2670,38 @@
       "text": "A hit freezes linkages: the target's next weapon attack costs +1 NRG.",
       "fx": "cryo",
       "exp": "IRON DAWN"
+    },
+    {
+      "id": "w_aegis_ram",
+      "type": "weapon",
+      "name": "Bulwark Ram Cannon",
+      "rar": "Rare",
+      "fac": "Aegis",
+      "fam": "bal",
+      "dmg": 4,
+      "shots": 1,
+      "cost": 2,
+      "dur": 5,
+      "tier": 1,
+      "pierce": false,
+      "fx": "plate_scale",
+      "text": "+3 damage for each intact armor plate on your Mech."
+    },
+    {
+      "id": "w_relay_lance",
+      "type": "weapon",
+      "name": "Network Relay Lance",
+      "rar": "Rare",
+      "fac": "Ghost",
+      "fam": "eng",
+      "dmg": 5,
+      "shots": 1,
+      "cost": 2,
+      "dur": 6,
+      "tier": 1,
+      "pierce": false,
+      "fx": "sys_scale",
+      "text": "+3 damage for each live system on your Mech."
     }
   ],
   "armor": [
@@ -3520,9 +3552,11 @@
       "fac": "Ghost",
       "cost": 2,
       "kind": "DECOY",
-      "text": "Absorbs up to 3 damage from each of the next 2 incoming hits.",
+      "text": "Absorbs up to 4 damage from each of the next 2 incoming hits and grants +1 NRG per trigger.",
       "hp": 2,
-      "oneShot": false
+      "oneShot": false,
+      "soak": 4,
+      "gain": 1
     },
     {
       "id": "s_reactor",
@@ -3628,9 +3662,10 @@
       "fac": "Aegis",
       "cost": 3,
       "kind": "REPAIR",
-      "text": "Restores 6 Hull on boot.",
+      "text": "Restores 6 Hull on boot and clears Heat Lock and Corrosion.",
       "amt": 6,
-      "oneShot": false
+      "oneShot": false,
+      "cleanse": true
     },
     {
       "id": "s_flare",
@@ -3688,9 +3723,11 @@
       "fac": "Vanguard",
       "cost": 1,
       "kind": "REACTION",
-      "text": "REACTION: take the hit, then put a kinetic round through whoever fired it.",
+      "text": "REACTION: take the hit, then deal 3 pierce damage back and gain +1 NRG.",
       "react": "COUNTER_BATTERY",
-      "oneShot": false
+      "oneShot": false,
+      "dmg": 3,
+      "gain": 1
     },
     {
       "id": "s_counter",
@@ -3964,10 +4001,11 @@
       "fac": "Neutral",
       "cost": 1,
       "kind": "TARGETING",
-      "text": "+1 damage on every mounted weapon. Salvaged optics, still sharp.",
+      "text": "+1 damage on every mounted weapon. ON BOOT: if 3+ cards are in your scrap, +2 NRG.",
       "oneShot": false,
       "amt": 1,
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "scrapGain": 2
     },
     {
       "id": "s_fire_control",
@@ -3988,11 +4026,12 @@
       "name": "Spotter Drone",
       "rar": "Common",
       "fac": "Ghost",
-      "cost": 0,
+      "cost": 1,
       "kind": "RADAR",
-      "text": "A hovering eye that reads enemy stealth.",
+      "text": "A hovering eye that reads enemy stealth. ON BOOT: +1 NRG.",
       "oneShot": false,
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "gain": 1
     },
     {
       "id": "s_echo",
@@ -4002,9 +4041,10 @@
       "fac": "Neutral",
       "cost": 0,
       "kind": "DEEP_SCAN",
-      "text": "One loud ping flips every enemy face-down module, then burns out.",
+      "text": "One loud ping flips every enemy face-down module and grants +1 NRG, then burns out.",
       "oneShot": true,
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "gain": 1
     },
     {
       "id": "s_holo_double",
@@ -4014,10 +4054,11 @@
       "fac": "Ghost",
       "cost": 1,
       "kind": "DECOY",
-      "text": "A projected twin that soaks up to 3 damage from each of the next 2 incoming hits.",
+      "text": "A projected twin that soaks up to 4 damage from each of the next 2 incoming hits.",
       "oneShot": false,
       "hp": 2,
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "soak": 4
     },
     {
       "id": "s_mirror_drones",
@@ -4092,10 +4133,11 @@
       "fac": "Neutral",
       "cost": 0,
       "kind": "REACTION",
-      "text": "REACTION: free. A burst of magnesium pulls one attack off target. Does not work against melee.",
+      "text": "REACTION: free. Pulls one non-melee attack off target and reveals 1 enemy face-down module.",
       "oneShot": false,
       "react": "CHAFF_EJECTION",
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "reveal": 1
     },
     {
       "id": "s_bulwark_shield",
@@ -4182,11 +4224,12 @@
       "name": "Scavenger Drone",
       "rar": "Rare",
       "fac": "Neutral",
-      "cost": 0,
+      "cost": 1,
       "kind": "FIELD_SALVAGE",
-      "text": "Pulls the newest scrapped Weapon or Armor back into hand.",
+      "text": "Pulls the newest scrapped Weapon or Armor back into hand and grants +2 NRG.",
       "oneShot": true,
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "gain": 2
     },
     {
       "id": "s_logistics",
@@ -4250,11 +4293,12 @@
       "fac": "Ghost",
       "cost": 1,
       "kind": "RESTORE_DURABILITY",
-      "text": "+1 durability to every mounted ENERGY weapon, then burns out.",
+      "text": "Restores 1 durability to a mounted weapon and grants +1 NRG, then burns out.",
       "oneShot": true,
       "amt": 1,
       "fam": "eng",
-      "exp": "IRON DAWN"
+      "exp": "IRON DAWN",
+      "gain": 1
     },
     {
       "id": "s_berserker_chip",
@@ -4320,6 +4364,50 @@
       "oneShot": true,
       "gain": 1,
       "exp": "IRON DAWN"
+    },
+    {
+      "id": "s_core_recovery",
+      "type": "system",
+      "name": "Core-Return Beacon",
+      "rar": "Rare",
+      "fac": "Neutral",
+      "cost": 1,
+      "kind": "CORE_RECOVERY",
+      "oneShot": false,
+      "text": "ON BOOT: +2 NRG. PASSIVE: when your Mech falls, return its welded Support Cores to your hand instead of scrap."
+    },
+    {
+      "id": "s_weld_sync",
+      "type": "system",
+      "name": "Weld-Sync Rig",
+      "rar": "Common",
+      "fac": "Neutral",
+      "cost": 1,
+      "kind": "WELD_SYNC",
+      "oneShot": false,
+      "text": "PASSIVE: whenever you weld a Support Core, heal +3 hull and gain +2 NRG."
+    },
+    {
+      "id": "s_plate_battery",
+      "type": "system",
+      "name": "Armor-Fed Capacitor",
+      "rar": "Common",
+      "fac": "Aegis",
+      "cost": 1,
+      "kind": "PLATE_BATTERY",
+      "oneShot": false,
+      "text": "STANDBY: while any armor plate stands, +1 NRG and repair 1 integrity on your most damaged plate."
+    },
+    {
+      "id": "s_overclock_bus",
+      "type": "system",
+      "name": "Sync Overclock Bus",
+      "rar": "Rare",
+      "fac": "Neutral",
+      "cost": 1,
+      "kind": "OVERCLOCK_BUS",
+      "oneShot": false,
+      "text": "ON BOOT: draw 1 card. PASSIVE: booting other systems costs 1 less NRG (min 0) and deals 2 pierce damage. STANDBY: with 2+ live systems, +1 NRG and 1 pierce damage."
     }
   ],
   "protos": [
@@ -5717,6 +5805,44 @@
       "run": "Every enemy system bay goes dark through their next turn — their systems and set Protocols do nothing.",
       "set": "At the enemy's standby (2+ systems): all their system bays are dark that turn.",
       "exp": "DISRUPTION"
+    },
+    {
+      "id": "PROTO_91_SHIELD_SLAM",
+      "type": "protocol",
+      "name": "Shield-Slam Counter",
+      "rar": "Epic",
+      "fac": "Aegis",
+      "runCost": 2,
+      "fd": true,
+      "trig": "ON_ATTACK_DECLARED",
+      "run": "Deal damage equal to your total intact plate integrity (max 10) to the enemy.",
+      "set": "When attacked with 2+ plates, reduce damage by 3 and deal 2 pierce back.",
+      "cost": 0
+    },
+    {
+      "id": "PROTO_92_GRID_SURGE",
+      "type": "protocol",
+      "name": "Grid Convergence",
+      "rar": "Epic",
+      "fac": "Ghost",
+      "runCost": 1,
+      "fd": false,
+      "run": "Deal 3 pierce damage per live system on your Mech (max 9) and draw 1 card.",
+      "set": "Runs from hand only.",
+      "cost": 0
+    },
+    {
+      "id": "PROTO_93_CORE_OVERLOAD",
+      "type": "protocol",
+      "name": "Core Ignition",
+      "rar": "Rare",
+      "fac": "Neutral",
+      "runCost": 1,
+      "fd": true,
+      "trig": "ON_ATTACK_DECLARED",
+      "run": "Gain +2 NRG per welded Support Core (min +2) and +2 damage per hit on your next attack.",
+      "set": "When a Mech with a Support Core is attacked, gain +3 NRG and a 2-point barrier.",
+      "cost": 0
     }
   ],
   "cmds": [

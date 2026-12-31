@@ -91,6 +91,62 @@ export function LG_BAN(fam) {
   };
 }
 export const PFX = {
+  PROTO_93_CORE_OVERLOAD: {
+    run: {
+      ai: (G, p) => G[p].pri && G[p].pri.cores.length >= 1,
+      fn(G, p) {
+        const m = G[p].pri, k = m ? Math.max(1, m.cores.length) : 1;
+        if (m) {
+          m.nrg = Math.min(m.maxNrg, m.nrg + k * 2);
+          m.prime = 1;
+        }
+        log(G, 'Core Ignition: +' + (k * 2) + ' NRG and next attack +2 per hit.', p, 'good');
+      },
+    },
+    set: {
+      trig: 'ON_ATTACK_DECLARED',
+      elig: (G, o) => G[o].pri && G[o].pri.cores.length >= 1,
+      fn(G, o) {
+        const m = G[o].pri;
+        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.bar += 2;
+        log(G, 'Core Ignition trap: +3 NRG and 2-point barrier.', o, 'good');
+      },
+    },
+  },
+  PROTO_91_SHIELD_SLAM: {
+    run: {
+      ai: (G, p) => G[p].pri && plates(G[p].pri).length >= 2,
+      async fn(G, p) {
+        const m = G[p].pri, em = G[OPP(p)].pri;
+        if (!m || !em) return;
+        const tot = Math.min(10, m.A.reduce((a, s) => a + (s && s.integ > 0 ? s.integ : 0), 0));
+        if (tot > 0) await hullHit(G, OPP(p), tot, { pierce: 0, src: 'shieldslam' });
+        log(G, 'Shield-Slam Counter: ' + tot + ' damage from intact armor.', p, 'good');
+      },
+    },
+    set: {
+      trig: 'ON_ATTACK_DECLARED',
+      elig: (G, o) => G[o].pri && plates(G[o].pri).length >= 2,
+      async fn(G, o, ctx) {
+        ctx.reduce = (ctx.reduce || 0) + 3;
+        if (G[ctx.att].pri) await hullHit(G, ctx.att, 2, { pierce: 1, src: 'shieldslam' });
+        log(G, 'Shield-Slam Counter trap: −3 incoming damage and 2 pierce back.', o, 'good');
+      },
+    },
+  },
+  PROTO_92_GRID_SURGE: {
+    run: {
+      ai: (G, p) => G[p].pri && G[p].pri.S.filter((s) => s && s.on).length >= 2,
+      async fn(G, p) {
+        const m = G[p].pri, n = m ? m.S.filter((s) => s && s.on).length : 0;
+        const d = Math.min(9, n * 3);
+        if (d > 0 && G[OPP(p)].pri) await hullHit(G, OPP(p), d, { pierce: 1, src: 'gridsurge' });
+        await drawCards(G, p, 1, 'Grid Convergence');
+        log(G, 'Grid Convergence: ' + d + ' pierce damage and draw 1.', p, 'good');
+      },
+    },
+  },
   PROTO_01_KIN_SHUNT: {
     run: {
       can: (G, p) => (plateCount(G[p].pri) >= 2 ? null : 'Needs two plates'),

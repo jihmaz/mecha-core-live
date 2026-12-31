@@ -23,8 +23,10 @@
 .v .sl{inset:0;opacity:.10;background:repeating-linear-gradient(0deg,#000 0 .05em,transparent .05em .16em)}
 .v .fr4{inset:0;box-shadow:inset 0 .5em .7em -.35em rgba(0,0,0,.75),inset 0 -.5em .6em -.35em rgba(0,0,0,.6),inset 0 0 0 .03em rgba(255,255,255,.05)}
 .v .sc4{inset:0;background-size:cover;background-position:50% 12%}
-.v .ct{inset-inline-end:0;top:1.66em;min-width:1.72em;height:1.72em;display:grid;place-items:center;background:#0a1018;box-shadow:inset 0 0 0 .06em color-mix(in srgb,var(--el) 42%,#22303f);z-index:3}
-.v .ct b{font-size:1.16em;font-weight:700;color:var(--el);line-height:1}
+.v .ct{inset-inline-end:0;top:1.66em;min-width:2.05em;height:1.72em;padding:0 .22em;display:inline-flex;align-items:center;justify-content:center;gap:.08em;background:#0a1018;box-shadow:inset 0 0 0 .06em color-mix(in srgb,var(--el) 42%,#22303f);z-index:3}
+.v .ct .ic{width:.72em;height:.72em;color:var(--el);opacity:.92;flex:0 0 auto}
+.v .ct b{font-size:1.12em;font-weight:700;color:var(--el);line-height:1}
+.v .on-lv{position:absolute;top:.36em;inset-inline-start:.24em;padding:.12em .38em;font-size:.98em;font-weight:800;letter-spacing:.03em;color:#e6f2ff;background:rgba(8,14,22,.84);border:1px solid rgba(120,180,230,.36);border-radius:.22em;line-height:1.1;z-index:3;pointer-events:none}
 .v .st4{inset-inline-end:0;inset-inline-start:0;top:9.38em;height:1.34em;border-top:.06em solid color-mix(in srgb,var(--ac) 72%,#10161f);background:linear-gradient(var(--gd),color-mix(in srgb,var(--ac) 30%,#0c121a),#0d141d 74%);display:flex;align-items:center;padding:0 .46em 0 .55em;gap:.42em}
 .v .lv{background:var(--ac);color:#08111a;font-weight:800;font-size:.62em;line-height:1;padding:.3em .48em .24em;letter-spacing:.04em;direction:ltr}
 .v .fm{font-family:Chg,Oxa;font-weight:500;font-size:.56em;color:#b6c5d6;flex:1;line-height:1}
@@ -83,7 +85,7 @@
 .v.t-cmd{--ac:#e3b34d;--el:#ffd98a}
 /* table version: the piece, its colour, its figure; a weapon also shows what a shot costs */
 .v.on{filter:none}
-.v.on .ct{display:grid;top:.5em;inset-inline-end:.13em;min-width:2.5em;height:2.5em}.v.on .ct b{font-size:1.75em}
+.v.on .ct{display:inline-flex;top:.44em;inset-inline-end:.16em;min-width:2.9em;height:2.3em;padding:0 .28em;gap:.12em}.v.on .ct .ic{width:1.05em;height:1.05em}.v.on .ct b{font-size:1.58em}
 .v.on .sg u{font-size:.55em;color:#b9c7d6}
 .v.gr .pm,.v.gr .sc4{filter:saturate(.35) brightness(.7)}
 .c-count{position:absolute;top:-.35em;inset-inline-end:-.35em;z-index:6;background:#e8641b;color:#fff;font:700 1.05em/1.6 Oxa;min-width:1.7em;text-align:center;padding:0 .3em}

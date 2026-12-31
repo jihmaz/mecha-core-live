@@ -24,7 +24,7 @@ export function title(el, _, go) {
   ${m('go:league', 'trophy', T('الدوري', 'League'), T('اثنا عشر قائدًا وكأس واحدة', 'Twelve commanders, one cup'))}
   ${m('go:deck', 'cards', T('مجموعتي', 'My deck'), `${S.deck.length} / 30 ${T('بطاقة', 'cards')}`)}
   ${m('go:shop', 'cart', T('المتجر', 'Shop'), `${num(S.cr)} ${T('رصيد', 'credits')}`)}
-  ${m('go:codex', 'book', T('الموسوعة والدليل', 'Codex and manual'), T('336 بطاقة وقواعد اللعب', '336 cards and the rules'))}
+  ${m('go:codex', 'book', T('الموسوعة والدليل', 'Codex and manual'), T('345 بطاقة وقواعد اللعب', '345 cards and the rules'))}
   ${m('go:settings', 'gear', T('الإعدادات', 'Settings'), T('اللغة والصوت والشاشة', 'Language, sound, display'))}</nav></div>
   <div class="foot"><span>${T('مستوى القائد', 'Commander level')} <b class="num">${levelOf(S.xp)}</b></span><span class="row">${window.desktop ? `<button class="btn ghost sm" data-a="quit">${ic('exit')} ${T('خروج', 'Exit')}</button>` : ''}<button class="btn ghost sm" data-a="look">${ic('sun')} ${SET.look === 'dark' ? T('نهاري', 'Day') : T('داكن', 'Dark')}</button><button class="btn ghost sm" data-a="lang">${isAr() ? 'English' : 'العربية'}</button></span></div>`;
   const box = $('.hrs', el), nameIt = () => { $('.hr-n span', el).textContent = N(HERO[h][0]); };

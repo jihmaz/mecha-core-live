@@ -8,7 +8,7 @@ export function loadPacks(n) {
   if (!n) return;
   let done = 0;
   ready = Promise.all(Array.from({ length: n }, async (_, i) => {
-    const L = await (await fetch(`paint/pack-${i}.json?v=336`)).json();
+    const L = await (await fetch(`paint/pack-${i}.json?v=345`)).json();
     for (const [id, b] of L) { const s = atob(b), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); packed.set(id, URL.createObjectURL(new Blob([u], { type: 'image/webp' }))); }
     got = ++done / n;
   })).catch((e) => console.warn('packs', e));

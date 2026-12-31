@@ -71,6 +71,8 @@ export function instBase(G, ctx) {
   if (am.perk === 'edge' && ctx.fam === 'mel') d += 1;
   if (c.fx === 'exec' && dm.od) d *= 2;
   if (c.fx === 'coil') d += ctx.extra || 0;
+  if (c.fx === 'plate_scale') d += plates(am).length * 3;
+  if (c.fx === 'sys_scale') d += am.S.filter((s, i) => s && s.on && !stunned(am, 'S', i)).length * 3;
   if (ctx.gamble === 'hit') d *= 2;
   return Math.max(0, d);
 }
@@ -192,10 +194,16 @@ export async function resolveHits(G, ctx) {
     const di = dm.S.findIndex((s, i) => s && C(s.cid).kind === 'DECOY' && s.charges > 0 && !stunned(dm, 'S', i));
     if (di >= 0) {
       const s = dm.S[di];
+      const dc = C(s.cid);
+      const soak = dc.soak || DECOY_SOAK;
       s.charges--;
       s.up = true;
-      const all = d <= DECOY_SOAK;
-      log(G, nm(s.cid) + ' soaks ' + (all ? 'shot ' + (k + 1) : DECOY_SOAK + ' of shot ' + (k + 1) + "'s damage") + '.', def);
+      const all = d <= soak;
+      log(G, nm(s.cid) + ' soaks ' + (all ? 'shot ' + (k + 1) : soak + ' of shot ' + (k + 1) + "'s damage") + '.', def);
+      if (dc.gain) {
+        const g = Math.min(dc.gain, dm.maxNrg - dm.nrg);
+        if (g > 0) dm.nrg += g;
+      }
       if (s.charges <= 0) {
         D.grave.push(s.cid);
         dm.S[di] = null;
@@ -205,8 +213,8 @@ export async function resolveHits(G, ctx) {
         await G.fx('inst', { ctx, inst });
         continue;
       }
-      inst.soak = DECOY_SOAK;
-      d -= DECOY_SOAK;
+      inst.soak = soak;
+      d -= soak;
     }
     // IFF spoof: half of a ballistic instance goes to the attacker's reserve
     if (ctx.iff) {
@@ -681,7 +689,9 @@ export async function destroyPrimary(G, pid, o) {
       if (s && !C(s.cid).pseudo) P.grave.push(s.cid);
     }),
   );
-  m.cores.forEach((c) => P.grave.push(c.cid));
+  const keepCores = m.S.some((s, i) => s && s.on && !stunned(m, 'S', i) && C(s.cid).kind === 'CORE_RECOVERY');
+  m.cores.forEach((c) => (keepCores ? P.hand : P.grave).push(c.cid));
+  if (keepCores && m.cores.length) log(G, 'Core-Return Beacon recovers ' + m.cores.length + ' welded Support Core(s) to hand.', pid, 'good');
   P.grave.push(m.cid);
   P.pri = null;
   P.lost++;

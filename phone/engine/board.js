@@ -1,4 +1,4 @@
-import { CHARGING, aura, charging, hangarAura, isMech, log, mkMech, nm } from './state.js';
+import { stunned, CHARGING, aura, charging, hangarAura, isMech, log, mkMech, nm } from './state.js';
 import { C, TIERN, cardLv, fitsChassis } from './cards.js';
 import { applyLegacy, bootSystem, mkW } from './turn.js';
 import { armInstall, harmonize, stand } from './armor.js';
@@ -138,6 +138,10 @@ export function weldCore(G, pid, hi) {
   const s = C(id).sup,
     h = Math.min(3, s[0]);
   m.cores.push({ cid: id, h, n: s[1], r: s[2], d: s[3] });
+  if (m.S.some((q, j) => q && q.on && !stunned(m, 'S', j) && C(q.cid).kind === 'WELD_SYNC')) {
+    m.hull = Math.min(m.maxHull, m.hull + 3);
+    m.nrg = Math.min(m.maxNrg, m.nrg + 2);
+  }
   m.maxHull += h;
   m.maxNrg += s[1];
   m.rch += s[2];
@@ -208,7 +212,7 @@ export function installCost(G, pid, id, t, i, up) {
     cost += (c.plus || 0) + (up || m.trait === 'Reactive Plating Rig' ? 0 : HIDE_COST);
     if (t === 'A' && m.breached[i]) cost += 1;
   } else if (c.type === 'system' || c.type === 'protocol') {
-    if (up) cost += c.cost;
+    if (up) cost += c.cost || 0;
   } else if (c.type === 'weapon') {
     if (refit) cost += c.cost;
   }
@@ -219,6 +223,7 @@ export function installCost(G, pid, id, t, i, up) {
     if (c.type === 'armor' && hangarAura(G, pid, 'recon')) cost = Math.max(0, cost - 1);
   }
   if (c.ax === 'droppod' && !occ && up) cost = 0;
+  if (c.type === 'system' && up && c.kind !== 'REACTION' && c.kind !== 'DECOY' && m.S.some((q, j) => q && q.on && !stunned(m, 'S', j) && C(q.cid).kind === 'OVERCLOCK_BUS')) cost = Math.max(0, cost - 1);
   return cost;
 }
 /* can card id be installed into bay t,i ? returns {ok, cost, why} */

@@ -386,12 +386,20 @@ export async function playReaction(G, def, x, ctx) {
     case 'CHAFF_EJECTION':
       ctx.void = true;
       ctx.voidWhy = 'Chaff';
+      if (c.reveal && am) {
+        const hid = am.A.find((x) => x && x.fd) || am.S.find((x) => x && x.fd) || am.W.find((x) => x && x.fd);
+        if (hid) hid.fd = false;
+      }
       break;
     case 'EMERGENCY_BARRIER':
       ctx.barrier += c.barrier || 5;
       break;
     case 'COUNTER_BATTERY':
-      ctx.counterBattery = 4;
+      ctx.counterBattery = c.dmg || 4;
+      if (c.gain) {
+        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        if (g > 0) m.nrg += g;
+      }
       break;
     case 'MAGNETIC_FLUX_INVERTER': {
       ctx.void = true;
