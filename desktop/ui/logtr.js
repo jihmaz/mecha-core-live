@@ -330,7 +330,7 @@ Deep Sensor Sweep: the attacking burst loses a shot.|المسح العميق: ا
 Phantom Ghost Protocol: no sensor reads your frame.|بروتوكول الشبح: لا مستشعر يقرأ ميكاك.
 Phantom Ghost Protocol: at least 3 safe sectors of 6 on this attack.|بروتوكول الشبح: 3 قطاعات آمنة من 6 على الأقل أمام هذا الهجوم.
 Aerosol Chaff: the next hit to reach bare hull deals nothing.|رذاذ الرقائق: الضربة القادمة على الهيكل المكشوف بلا أثر.
-Aerosol Chaff: the shot loses its lock and picks a random plate.|رذاذ الرقائق: الطلقة تفقد هدفها وتختار صفيحة عشوائية.
+Aerosol Chaff: the shot loses its lock and targets another plate.|رذاذ الرقائق: الطلقة تفقد هدفها وتتحول إلى صفيحة أخرى.
 IFF Spoofing: enemy hangar auras suppressed for 2 turns.|تزييف الهوية: هالات هانجر الخصم متوقفة دورين.
 IFF Signal Spoofing: half of every round is steered into their own reserve.|تزييف الهوية: نصف كل طلقة يتجه إلى احتياطيه.
 Guidance Hijack: the enemy stance is legible.|اختطاف التوجيه: وضعية الخصم مكشوفة.
@@ -363,7 +363,7 @@ Hangar Retrieval Drone: {} back to hand.|طائرة الاسترجاع: [1] تع
 Hangar Retrieval Drone slams a reserve into the hangar.|طائرة الاسترجاع تضع احتياطيًا في الهانجر.
 Capacitor Leech: drains 2 and jams their costliest barrel.|علقة المكثف: تسحب 2 وتعطل أغلى أسلحته.
 Capacitor Leech holds their reactor flat this standby.|علقة المكثف توقف شحن مفاعله الآن.
-IFF Misdirection: the shot picks its own target.|تضليل الهوية: الطلقة تختار هدفها.
+IFF Misdirection: the shot is steered onto another plate.|تضليل الهوية: تُوجَّه الطلقة إلى صفيحة أخرى.
 Nanite Armor Patch: no spillover, 2 kinetic back.|رقعة النانو: لا فائض، ويرتد ضرران.
 Thermal Exhaust: 3 PIERCE.|العادم الحراري: 3 ضرر مخترق.
 Thermal Exhaust quenches the Heat Lock, +1 NRG.|العادم الحراري يطفئ القفل الحراري، +1 طاقة.

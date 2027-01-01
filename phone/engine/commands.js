@@ -1,6 +1,6 @@
 import { CHARGING, addAura, aura, charging, drain, log, nm, plates } from './state.js';
 import { C, CMDS, OPP } from './cards.js';
-import { mostDamagedPlate, retargetRandom } from './protocols.js';
+import { mostDamagedPlate, retargetPlate } from './protocols.js';
 import { drawCards, revealAll, salvage, toHand } from './turn.js';
 import { aimable, stand } from './armor.js';
 
@@ -117,7 +117,7 @@ export const CFX = {
   CMD_27_THERMAL_SPOOF: {
     resp: 1,
     can: (G, p, x) => (aimable(G[p].pri).length >= 2 ? (x && x.pierce ? 'Nothing to spoof' : null) : 'Needs two plates'),
-    fn: (G, p, x) => retargetRandom(G, G[p].pri, x),
+    fn: (G, p, x) => retargetPlate(G, p, G[p].pri, x),
   },
   CMD_28_GUIDANCE_JAM: {
     can: (G, p) => (G[OPP(p)].pri ? null : 'No enemy Primary'),

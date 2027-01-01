@@ -3051,7 +3051,7 @@
       "ax": "photon",
       "abs": 3,
       "cost": 1,
-      "text": "ON HIT by Energy while face-down: the attack is reflected into a random enemy plate."
+      "text": "ON HIT by Energy while face-down: the attack is reflected into an enemy plate of your choice."
     },
     {
       "id": "a_overdrive",
@@ -4761,7 +4761,7 @@
       "cost": 0,
       "runCost": 2,
       "run": "Conceal your mech in smoke: the next attack that reaches bare hull deals nothing.",
-      "set": "When an attack is declared: retarget it at random across every valid absorber you still hold."
+      "set": "When an attack is declared: you choose which valid absorber you hold takes the hit instead."
     },
     {
       "id": "PROTO_23_IFF_SPOOF",
@@ -5113,7 +5113,7 @@
       "cost": 0,
       "runCost": 0,
       "run": "Swap the slot positions of two equipped modules.",
-      "set": "When attacked: the incoming shot loses its lock and picks its own target at random."
+      "set": "When attacked: the incoming shot loses its lock and you steer it onto another plate of yours."
     },
     {
       "id": "PROTO_49_NANITE_SWARM_DEFENSE",
@@ -5395,7 +5395,7 @@
       "cost": 0,
       "runCost": 1,
       "run": "Blind the enemy: their radar reads nothing for a turn.",
-      "set": "When attacked (not PIERCE), the shot picks a random plate.",
+      "set": "When attacked (not PIERCE), you choose which of your plates takes the hit.",
       "exp": "IRON DAWN"
     },
     {
@@ -5649,8 +5649,8 @@
       "fd": true,
       "cost": 0,
       "runCost": 2,
-      "run": "The enemy scraps a random card from hand; you draw 1.",
-      "set": "At the enemy STANDBY, they scrap a random card from hand.",
+      "run": "Choose a hidden card in the enemy hand to scrap; you draw 1.",
+      "set": "At the enemy STANDBY, choose a hidden card in their hand to scrap.",
       "exp": "IRON DAWN"
     },
     {
@@ -6041,7 +6041,7 @@
       "ar": "تزييف التوقيع الحراري",
       "cat": "Stealth & EW",
       "win": "RESPONSE",
-      "text": "The incoming attack loses its lock and picks its target at random among your plates.",
+      "text": "The incoming attack loses its lock and you choose which of your plates takes the hit.",
       "on": "Aegis Sentinel"
     },
     {

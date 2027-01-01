@@ -205,6 +205,58 @@ export function makeAI(profile) {
         }
         case 'protocols':
           return d.list.map((x) => x);
+        case 'pickBay': {
+          const tm = G[d.target].pri;
+          if (!tm) return d.list[0];
+          let best = d.list[0],
+            bv = -1;
+          d.list.forEach((x) => {
+            const s = tm[x.t][x.i];
+            if (!s) return;
+            const see = canSee(G, pid, d.target, s),
+              c = see ? C(s.cid) : null;
+            const v =
+              x.t === 'W'
+                ? see
+                  ? 100 + c.cost * 5 + c.dmg * c.shots
+                  : 80
+                : see
+                  ? 60 + (c.type === 'protocol' ? 20 : c.cost * 4)
+                  : 70;
+            if (v > bv) {
+              bv = v;
+              best = x;
+            }
+          });
+          return best;
+        }
+        case 'retarget': {
+          const tm = G[d.target].pri;
+          if (!tm) return d.list[0];
+          let best = d.list[0],
+            bv = d.kind === 'photon' ? 1e9 : -1;
+          d.list.forEach((q) => {
+            const s = getAbs(tm, q);
+            if (!s) return;
+            if (d.kind === 'photon') {
+              const v = canSee(G, pid, d.target, s) ? s.integ : 3;
+              if (v < bv) {
+                bv = v;
+                best = q;
+              }
+            } else {
+              const ax = axOf(s);
+              const v = s.integ + (ax === 'ablative' || ax === 'reactive' || ax === 'siphon' || ax === 'chaff' ? 3 : 0);
+              if (v > bv) {
+                bv = v;
+                best = q;
+              }
+            }
+          });
+          return best;
+        }
+        case 'pickHandCard':
+          return Math.floor(G.rng() * d.count);
       }
       return null;
     },

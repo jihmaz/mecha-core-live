@@ -230,7 +230,12 @@ export async function resolveDecl(G, pid, d, o) {
   if (d.kind === 'w') {
     wslot.up = true;
     cost = fireCost(G, pid, am, wslot, { extra: ctx.extra });
-    if (d.gamble && wslot.dur === 1) ctx.gamble = G.rng() < 0.5 ? 'hit' : 'miss';
+    if (d.gamble && wslot.dur === 1) {
+      const at = Math.floor(G.rng() * 6),
+        hit = at < 3;
+      ctx.gamble = hit ? 'hit' : 'miss';
+      ctx.gambleRadar = { at, hit };
+    }
     if (!stand(am, 'sponson')) wslot.dur--;
     wslot.ex = true;
     if (am.hitRun && cost > 0) am.hitRun = 0;

@@ -117,6 +117,7 @@ export const SHOW = {
       case 'inst': return this.fxInst(d.ctx, d.inst);
       case 'void': { const k = this.defKey(d), p = this.pos(k); sfx('shield'); this.floatAt(k, T('أُلغيت الضربة', 'NEGATED'), 'txt'); f.hex(p, COL.A, 9, 0.7); f.ring(p, COL.A, 10, 0.5); this.lunge(null); return this.ms(500); }
       case 'radar': return this.radar(d);
+      case 'gamble': return this.gambleRadar(d);
       case 'dodge': { const k = d.def + ':M:0'; this.missed(d); sfx('dodge'); this.floatAt(k, T('مراوغة!', 'DODGED!'), 'txt'); const p = this.pos(k); f.streak({ x: p.x - 14 * f.u, y: p.y }, { x: p.x + 12 * f.u, y: p.y - f.u }, '#8fd0ff', 0.5, 0.2); this.move(k, [{ transform: 'none' }, { transform: 'translate(3.4rem,-.6rem) skewX(-6deg)', filter: 'brightness(1.8)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); this.lunge(null); return this.ms(600); }
       case 'misfire': { const p = this.pos(d.att + ':M:0'); sfx('boom'); this.floatAt(d.att + ':M:0', T('ارتداد!', 'MISFIRE!'), 'txt'); f.puffs(p, 8, 7); this.shake(d.att + ':M:0'); await f.burst(p, '#ff8a4a', 26, 10); return; }
       case 'hull': if (d.o && d.o.src === 'attack') return; this.render(); if (d.d > 0) { const k = d.pid + ':M:0'; sfx('hit'); this.floatAt(k, '−' + d.d, 'hull'); this.shake(k); f.burst(this.pos(k), '#ff6a4a', 14, 7, 0.4); await this.ms(380); } return;
@@ -143,14 +144,32 @@ export const SHOW = {
     }
   },
   async radar(d) {
-    const { n, at, away } = d.radar, k = d.def + ':M:0', el = this.slotEl(k), p = this.pos(k), r = el ? el.getBoundingClientRect() : { width: 180, height: 250 }, W = this.fx2.W, H = this.fx2.H;
+    const { n, at, away } = d.radar;
+    d.rdAt = await this.spinRadar(d.def, d.att, n, at, away, {
+      title: T('رادار التصويب', 'Targeting radar'),
+      sub: `${n} ${T('من 6 آمنة', 'of 6 safe')}`,
+      okH: T('قطاع آمن', 'Safe sector'), okP: T('انحرفت الضربة', 'Deflected'),
+      noH: T('خارج القطاعات الآمنة', 'Outside the safe sectors'), noP: T('إصابة', 'Hit'),
+    });
+  },
+  async gambleRadar(d) {
+    const { at, hit } = d.gambleRadar;
+    await this.spinRadar(d.att, d.att, 3, at, hit, {
+      title: T('رادار الشحن الزائد', 'Overcharge radar'),
+      sub: T('3 من 6 مضاعفة (50%)', '3 of 6 double (50%)'),
+      okH: T('نجح الشحن الزائد', 'Overcharge hits'), okP: T('ضرر مضاعف 2×', '2× Damage'),
+      noH: T('فشل الشحن الزائد', 'Overcharge misfires'), noP: T('ارتداد −2 هيكل', '2 Hull recoil'),
+    });
+  },
+  async spinRadar(pid, att, n, at, ok, copy) {
+    const k = pid + ':M:0', el = this.slotEl(k), p = this.pos(k), r = el ? el.getBoundingClientRect() : { width: 180, height: 250 }, W = this.fx2.W, H = this.fx2.H;
     const size = Math.max(r.width, r.height) * 1.5, half = size / 2, x = Math.max(half * 0.9, Math.min(W - half * 0.9, p.x)), y = Math.max(half * 0.92, Math.min(H - half * 0.92, p.y));
-    const ord = [0, 2, 4, 1, 3, 5], stop = ord[at] * 60 + ((this.G.turn * 13 + at * 7 + n) % 29) - 14, c = side(d.att), pt = (a, q) => `${(q * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(-q * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
+    const ord = [0, 2, 4, 1, 3, 5], stop = ord[at] * 60 + ((this.G.turn * 13 + at * 7 + n) % 29) - 14, c = side(att), pt = (a, q) => `${(q * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(-q * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
     const sec = (a, r0, r1, w) => `M${pt(a - w, r0)}L${pt(a - w, r1)}A${r1} ${r1} 0 0 1 ${pt(a + w, r1)}L${pt(a + w, r0)}A${r0} ${r0} 0 0 0 ${pt(a - w, r0)}Z`;
     let g = ''; for (let i = 0; i < 6; i++) { const on = i < n, a = ord[i] * 60; g += `<path class="rds ${on ? 'on' : ''}" data-s="${i}" d="${sec(a, 66, 90, 28)}"/>` + (on ? `<path class="rdk" d="M-5 -6L0 -8.5L5 -6V0C5 4 2.5 6.5 0 8C-2.5 6.5 -5 4 -5 0Z" transform="translate(${pt(a, 78)})"/>` : ''); }
     let tk = ''; for (let a = 0; a < 360; a += 10) tk += `M${pt(a, 94)}L${pt(a, a % 30 ? 96.5 : 98.5)}`;
-    const v = document.createElement('div'); v.className = `rdr ${d.def}`; v.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;--rc:${c}`;
-    v.innerHTML = `<svg viewBox="-104 -104 208 208"><circle class="rd0" r="100"/><circle class="rd1" r="81"/><path class="rdt" d="${tk}"/>${g}<g class="rdb"><path class="rdw" d="M0 0L${pt(-30, 92)}A92 92 0 0 1 ${pt(0, 92)}Z"/><path class="rdl" d="M0 -14V-101"/><path class="rdh" d="M-5 -103H5L0 -92Z"/></g><circle class="rdc" r="13"/><path class="rdt" d="M-19 0H-8M19 0H8M0 -19V-8M0 19V8"/></svg><b class="rdn"><span>${T('رادار التصويب', 'Targeting radar')}</span><em>${n} ${T('من 6 آمنة', 'of 6 safe')}</em></b>`;
+    const v = document.createElement('div'); v.className = `rdr ${pid}`; v.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;--rc:${c}`;
+    v.innerHTML = `<svg viewBox="-104 -104 208 208"><circle class="rd0" r="100"/><circle class="rd1" r="81"/><path class="rdt" d="${tk}"/>${g}<g class="rdb"><path class="rdw" d="M0 0L${pt(-30, 92)}A92 92 0 0 1 ${pt(0, 92)}Z"/><path class="rdl" d="M0 -14V-101"/><path class="rdh" d="M-5 -103H5L0 -92Z"/></g><circle class="rdc" r="13"/><path class="rdt" d="M-19 0H-8M19 0H8M0 -19V-8M0 19V8"/></svg><b class="rdn"><span>${copy.title}</span><em>${copy.sub}</em></b>`;
     this.el.append(v);
     const beam = v.querySelector('.rdb'), say = v.querySelector('.rdn'), still = SET.calm, spin = 1080 / this.speed, wait = (t) => new Promise((q) => setTimeout(q, t)), T0 = [];
     let skip; const cut = new Promise((q) => { skip = q; }); this.rdSkip = skip; const tap = () => skip(); setTimeout(() => this.el.addEventListener('pointerdown', tap, true), 0);
@@ -162,10 +181,10 @@ export const SHOW = {
       await Promise.race([wait(120 / this.speed + spin), cut]); an.cancel();
     } else { sfx('rdtick'); await Promise.race([wait(350 / this.speed), cut]); }
     T0.forEach(clearTimeout); if (this.dead) { v.remove(); this.rdSkip = null; return; }
-    v.classList.add('end', away ? 'ok' : 'no'); v.querySelector(`[data-s="${at}"]`).classList.add('hit'); say.innerHTML = `<span>${away ? T('قطاع آمن', 'Safe sector') : T('خارج القطاعات الآمنة', 'Outside the safe sectors')}</span><em>${away ? T('انحرفت الضربة', 'Deflected') : T('إصابة', 'Hit')}</em>`; sfx(away ? 'rdsafe' : 'rdlock');
+    v.classList.add('end', ok ? 'ok' : 'no'); v.querySelector(`[data-s="${at}"]`).classList.add('hit'); say.innerHTML = `<span>${ok ? copy.okH : copy.noH}</span><em>${ok ? copy.okP : copy.noP}</em>`; sfx(ok ? 'rdsafe' : 'rdlock');
     await Promise.race([wait((still ? 700 : 440) / this.speed), cut.then(() => wait(120))]);
     this.el.removeEventListener('pointerdown', tap, true); this.rdSkip = null; v.classList.add('out'); setTimeout(() => v.remove(), 180);
-    d.rdAt = { x: x + Math.sin((stop * Math.PI) / 180) * half * 0.78, y: y - Math.cos((stop * Math.PI) / 180) * half * 0.78 };
+    return { x: x + Math.sin((stop * Math.PI) / 180) * half * 0.78, y: y - Math.cos((stop * Math.PI) / 180) * half * 0.78 };
   },
   missed(d) {
     const q = d.rdAt; if (!q || d.fam === 'mel') return; const f = this.fx2, a = this.pos(this.atkK || d.att + ':M:0'), c = COL[d.fam], w = Math.atan2(q.y - a.y, q.x - a.x) + (q.x < this.pos(d.def + ':M:0').x ? -0.8 : 0.8), L = 26 * f.u;

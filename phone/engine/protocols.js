@@ -51,10 +51,17 @@ export function costliestW(m) {
   });
   return bi;
 }
-export function retargetRandom(G, dm, ctx) {
-  const L = aimable(dm);
-  if (!L.length) return;
-  ctx.tgt = L[Math.floor(G.rng() * L.length)];
+export async function retargetPlate(G, pid, dm, ctx) {
+  const all = aimable(dm);
+  if (!all.length) return;
+  const other = ctx.tgt ? all.filter((q) => q.t !== ctx.tgt.t || q.i !== ctx.tgt.i) : all;
+  const L = other.length ? other : all;
+  if (L.length === 1 || G.sim) {
+    ctx.tgt = L[0];
+    return;
+  }
+  const p = await G.ctl[pid].decide(G, pid, 'retarget', { target: pid, list: L, kind: 'redirect' });
+  ctx.tgt = (p && L.find((q) => q.t === p.t && q.i === p.i)) || L[0];
 }
 export function plateCount(m) {
   return m.A.filter((s) => s && s.integ > 0).length;
@@ -257,6 +264,7 @@ export const PFX = {
       elig: (G, o, x) => !!x.gamble,
       fn: (G, o, x) => {
         x.gamble = 'miss';
+        x.gambleForced = true;
         log(G, 'Targeting Override forces the Overcharge Gamble to MISFIRE.', o, 'good');
       },
     },
@@ -575,9 +583,9 @@ export const PFX = {
     },
     set: {
       elig: (G, o, x) => aimable(G[o].pri).length >= 2 && !x.pierce,
-      fn: (G, o, x) => {
-        retargetRandom(G, G[o].pri, x);
-        log(G, 'Aerosol Chaff: the shot loses its lock and picks a random plate.', o, 'good');
+      fn: async (G, o, x) => {
+        await retargetPlate(G, o, G[o].pri, x);
+        log(G, 'Aerosol Chaff: the shot loses its lock and targets another plate.', o, 'good');
       },
     },
   },
@@ -907,9 +915,9 @@ export const PFX = {
     },
     set: {
       elig: (G, o, x) => aimable(G[o].pri).length >= 2 && !x.pierce,
-      fn: (G, o, x) => {
-        retargetRandom(G, G[o].pri, x);
-        log(G, 'IFF Misdirection: the shot picks its own target.', o, 'good');
+      fn: async (G, o, x) => {
+        await retargetPlate(G, o, G[o].pri, x);
+        log(G, 'IFF Misdirection: the shot is steered onto another plate.', o, 'good');
       },
     },
   },

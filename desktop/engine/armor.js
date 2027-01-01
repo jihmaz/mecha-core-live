@@ -283,8 +283,12 @@ export const AXH = {
       log(G, 'Photon Mirror throws the beam back into empty space.', x.def, 'good');
       return;
     }
-    const t = L[Math.floor(G.rng() * L.length)],
-      sl = getAbs(x.am, t);
+    let t = L[0];
+    if (L.length > 1 && !G.sim) {
+      const p = await G.ctl[x.def].decide(G, x.def, 'retarget', { target: x.att, list: L, kind: 'photon' });
+      if (p) t = L.find((q) => q.t === p.t && q.i === p.i) || L[0];
+    }
+    const sl = getAbs(x.am, t);
     sl.integ -= d0;
     sl.up = true;
     log(G, 'Photon Mirror reflects ' + d0 + ' into ' + nm(sl.cid) + '!', x.def, 'good');

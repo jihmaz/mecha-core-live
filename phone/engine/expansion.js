@@ -1,4 +1,4 @@
-import { LG_BAN, PFX, costliestW, retargetRandom } from './protocols.js';
+import { LG_BAN, PFX, costliestW, retargetPlate } from './protocols.js';
 import { CHARGING, addAura, charging, drain, log, nm, stunned } from './state.js';
 import { C, OPP } from './cards.js';
 import { brand, hullHit } from './damage.js';
@@ -223,8 +223,8 @@ export function installExpansion() {
       },
       set: {
         elig: (G, o, x) => aimable(G[o].pri).length >= 2 && !x.pierce,
-        fn: (G, o, x) => {
-          retargetRandom(G, G[o].pri, x);
+        fn: async (G, o, x) => {
+          await retargetPlate(G, o, G[o].pri, x);
           log(G, 'Sensor Ghost: the shot loses its lock.', o, 'good');
         },
       },
@@ -652,7 +652,12 @@ export function installExpansion() {
         ai: (G, p) => G[OPP(p)].hand.length >= 3,
         fn: async (G, p) => {
           const E = G[OPP(p)];
-          const k = Math.floor(G.rng() * E.hand.length);
+          if (!E.hand.length) return;
+          let k = 0;
+          if (E.hand.length > 1 && !G.sim) {
+            const ch = await G.ctl[p].decide(G, p, 'pickHandCard', { target: OPP(p), count: E.hand.length, cid: 'PROTO_85_SIGNAL_HIJACK' });
+            if (Number.isInteger(ch) && ch >= 0 && ch < E.hand.length) k = ch;
+          }
           const id = E.hand.splice(k, 1)[0];
           E.grave.push(id);
           log(G, 'Signal Hijack: the enemy scraps ' + nm(id) + ' from hand.', p);
@@ -662,9 +667,14 @@ export function installExpansion() {
       set: {
         trig: 'ON_OPPONENT_STANDBY',
         elig: (G, o, x) => G[x.target].hand.length > 0,
-        fn: (G, o, x) => {
+        fn: async (G, o, x) => {
           const E = G[x.target];
-          const k = Math.floor(G.rng() * E.hand.length);
+          if (!E.hand.length) return;
+          let k = 0;
+          if (E.hand.length > 1 && !G.sim) {
+            const ch = await G.ctl[o].decide(G, o, 'pickHandCard', { target: x.target, count: E.hand.length, cid: 'PROTO_85_SIGNAL_HIJACK' });
+            if (Number.isInteger(ch) && ch >= 0 && ch < E.hand.length) k = ch;
+          }
           const id = E.hand.splice(k, 1)[0];
           E.grave.push(id);
           log(G, 'Signal Hijack: ' + (x.target === 'p' ? 'you scrap ' : 'they scrap ') + nm(id) + ' from hand.', o, 'good');

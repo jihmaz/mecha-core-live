@@ -29,7 +29,7 @@ import {
 } from './state.js';
 import { C, OPP } from './cards.js';
 import { mechLv, mechPts } from './board.js';
-import { aimable, armBreak, armHit, armPost, axOf, breachShock, scrapMagnets, stand, stunPush, wCover } from './armor.js';
+import { aimable, armBreak, armHit, armPost, axOf, breachShock, covered, ecmUp, scrapMagnets, stand, stunPush, wCover } from './armor.js';
 import { trigger } from './protocols.js';
 import { drawCards, revealAll } from './turn.js';
 import { afterAttack } from './attack.js';
@@ -97,7 +97,11 @@ export async function resolveHits(G, ctx) {
     dm = D.pri,
     att = ctx.att,
     def = ctx.def;
-  // misfire
+  // overcharge gamble radar + misfire
+  if (ctx.gamble && !ctx.gambleForced && !G.still) {
+    ctx.gambleRadar ||= { at: ctx.gamble === 'hit' ? 0 : 3, hit: ctx.gamble === 'hit' };
+    await G.fx('gamble', ctx);
+  }
   if (ctx.gamble === 'miss') {
     log(G, 'MISFIRE! 2 kinetic into ' + (att === 'p' ? 'your own' : 'their own') + ' hull.', att, 'bad');
     await G.fx('misfire', ctx);
@@ -442,14 +446,22 @@ export async function resolveHits(G, ctx) {
     }
   }
   if (D.pri && ctx.hullDmg > 0 && wf === 'jam') {
-    const L = [];
-    dm.S.forEach((x, i) => {
-      if (x && !stunned(dm, 'S', i)) L.push(i);
-    });
-    if (L.length) {
-      const i = L[Math.floor(G.rng() * L.length)];
-      stunPush(G, dm, { t: 'S', i, n: 1 });
-      log(G, ctx.wc.name + ' jams system bay ' + (i + 1) + '.', def, 'bad');
+    if (ecmUp(dm)) {
+      log(G, 'ECM Scrambler Shroud: the targeting lock finds nothing.', def, 'good');
+    } else {
+      const L = [];
+      dm.S.forEach((x, i) => {
+        if (x && !stunned(dm, 'S', i)) L.push({ t: 'S', i });
+      });
+      if (L.length) {
+        let x = L[0];
+        if (L.length > 1 && !G.sim) {
+          const ch = await G.ctl[att].decide(G, att, 'pickBay', { target: def, list: L, kind: 'jam', left: 1 });
+          if (ch) x = L.find((q) => q.t === ch.t && q.i === ch.i) || L[0];
+        }
+        stunPush(G, dm, { t: 'S', i: x.i, n: 1 });
+        log(G, ctx.wc.name + ' jams system bay ' + (x.i + 1) + '.', def, 'bad');
+      }
     }
   }
   if (A.pri === am && D.pri && am.perk === 'siphon' && ctx.hullDmg > 0 && drain(dm, 1)) {
@@ -611,20 +623,35 @@ export async function brand(G, pid, fam, o = {}) {
     const n = revealAll(G, pid, { hangar: true });
     if (n) log(G, 'SYSTEM JAMMING: ' + n + ' stealthed module' + (n === 1 ? '' : 's') + ' exposed.', pid, 'bad');
   } else if (fam === 'mel') {
-    const k = o.stuns || 1;
-    for (let j = 0; j < k; j++) {
-      const L = [];
-      m.W.forEach((w, i) => {
-        if (w && !stunned(m, 'W', i)) L.push({ t: 'W', i });
-      });
-      m.S.forEach((s, i) => {
-        if (s && !stunned(m, 'S', i)) L.push({ t: 'S', i });
-      });
-      if (!L.length) break;
-      const x = L[Math.floor(G.rng() * L.length)];
-      const own = G.active === pid;
-      stunPush(G, m, { t: x.t, i: x.i, n: own ? 2 : 1 });
-      log(G, 'MODULE STUN: ' + (x.t === 'W' ? 'weapon' : 'system') + ' bay ' + (x.i + 1) + ' disabled.', pid, 'bad');
+    if (ecmUp(m)) {
+      log(G, 'ECM Scrambler Shroud: the targeting lock finds nothing.', pid, 'good');
+    } else {
+      const k = o.stuns || 1,
+        att = OPP(pid);
+      let didArsenalLog = false;
+      for (let j = 0; j < k; j++) {
+        const L = [];
+        if (!covered(m)) {
+          m.W.forEach((w, i) => {
+            if (w && !stunned(m, 'W', i)) L.push({ t: 'W', i });
+          });
+        } else if (!didArsenalLog && m.W.some((w, i) => w && !stunned(m, 'W', i))) {
+          didArsenalLog = true;
+          log(G, 'ARSENAL COVER: the stun slides off the armoured weapon bay.', pid, 'good');
+        }
+        m.S.forEach((s, i) => {
+          if (s && !stunned(m, 'S', i)) L.push({ t: 'S', i });
+        });
+        if (!L.length) break;
+        let x = L[0];
+        if (L.length > 1 && !G.sim) {
+          const ch = await G.ctl[att].decide(G, att, 'pickBay', { target: pid, list: L, kind: 'stun', left: k - j });
+          if (ch) x = L.find((q) => q.t === ch.t && q.i === ch.i) || L[0];
+        }
+        const own = G.active === pid;
+        stunPush(G, m, { t: x.t, i: x.i, n: own ? 2 : 1 });
+        log(G, 'MODULE STUN: ' + (x.t === 'W' ? 'weapon' : 'system') + ' bay ' + (x.i + 1) + ' disabled.', pid, 'bad');
+      }
     }
   }
   await G.fx('status', { pid, fam });

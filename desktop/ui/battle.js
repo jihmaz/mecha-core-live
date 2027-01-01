@@ -110,6 +110,8 @@ export class Battle {
     if (P0 && P0.kind === 'slot' && pid === 'p' && P0.slots.includes(t + i)) { cls += ' legal'; act = 'slot:' + t + ':' + i; }
     const tg = P0 && P0.kind === 'target' && pid === 'e' && P0.list.find((x) => x.i === i && ((x.t === 'A' && t === 'A') || (x.t === 'O' && t === 'W')));
     if (tg) { cls += ' aim'; act = `aim:${tg.t}:${tg.i}`; }
+    const bp = P0 && P0.kind === 'boardPick' && pid === P0.pid && P0.list.find((x) => x.i === i && (x.t === t || (x.t === 'O' && t === 'W')));
+    if (bp) { cls += ' ' + P0.tone; act = `bpick:${t}:${i}`; }
     if (s && t === 'W' && pid === 'p' && !m.reboot && E.fireCost(G, pid, m, s) > m.nrg) cls += ' poor';
     if (s) {
       const c = C(s.cid), see = E.canSee(G, 'p', pid, s), stn = E.stunned(m, t, i);
@@ -197,7 +199,7 @@ export class Battle {
       if (c || m.off || m.nrg <= m.maxNrg / 2) acts += `<button class="act a-off ${m.off ? 'on' : short ? 'call' : ''}" data-a="off" aria-pressed="${!!m.off}" data-tip="${this.offTip()}"><span class="ai">${ic(m.off ? 'check' : 'reboot')}</span><span class="at">${m.off ? T('مأمورة بالإطفاء', 'Shutdown ordered') : T('أطفئ في دوري القادم', 'Shut down next turn')}</span></button>`;
     }
     const must = this.mode === 'main' && !G.p.pri && G.turn <= 2 && G.p.hand.some(E.isMech), ph = PH.find((p) => p[0] === G.phase), sub = `${T('الدور', 'Turn')} <b class="num">${G.turn}</b>${ph ? ` · ${T(ph[1], ph[2])}` : ''}`;
-    const go = live ? `<button class="go ${must ? 'dis' : ''} ${c && !(o4(this)) ? 'calm' : ''}" data-a="next" data-why="${T('أنزل ميكا من يدك أولًا', 'Deploy a Mech from your hand first')}"><span>${c ? T('إنهاء الدور', 'End turn') : T('إلى القتال', 'To combat')}</span><small>${sub}</small></button>` : `<button class="go off dis ${mine ? '' : 'en'}"><span>${this.dock ? T('اختر أولًا', 'Choose first') : mine ? T('جارٍ التنفيذ', 'Resolving') : T('دور الخصم', 'Enemy turn')}</span><small>${sub}</small></button>`;
+    const go = live ? `<button class="go ${must ? 'dis' : ''} ${c && !(o4(this)) ? 'calm' : ''}" data-a="next" data-why="${T('أنزل ميكا من يدك أولًا', 'Deploy a Mech from your hand first')}"><span>${c ? T('إنهاء الدور', 'End turn') : T('إلى القتال', 'To combat')}</span><small>${sub}</small></button>` : `<button class="go off dis ${mine ? '' : 'en'}"><span>${this.dock ? T('اختر أولًا', 'Choose first') : this.pick && this.pick.kind === 'boardPick' ? T('اختر خانة', 'Pick a bay') : mine ? T('جارٍ التنفيذ', 'Resolving') : T('دور الخصم', 'Enemy turn')}</span><small>${sub}</small></button>`;
     this.q.rail.innerHTML = `${who('e')}${who('p')}<div class="acts">${acts}</div>${go}`;
   }
   shortLine() { const n = this.G.p.pri.nrg; return T(`طاقتك ${n} لا تكفي أي هجوم.`, `Your ${n} NRG does not cover any attack.`); }
@@ -217,6 +219,7 @@ export class Battle {
   hint(txt) {
     if (txt !== undefined) this.hintT = txt;
     let h = this.hintT, G = this.G;
+    if (!h && this.pick && this.pick.kind === 'boardPick') h = this.pick.hint;
     if (!h && !this.busy) {
       const P0 = this.pick, duo = P0 && P0.ws && P0.ws.length === 2;
       if (P0 && P0.kind === 'salvo') h = P0.ws.length ? T('انقر السلاح الثاني، أو الأول مرة أخرى لتغييره', 'Click the second weapon, or the first again to change it') : T('رشقة مزدوجة: انقر السلاحين اللذين يطلقان معًا', 'Dual salvo: click the two weapons that fire together');
@@ -322,7 +325,7 @@ export class Battle {
     if (a.pick && a.at.length > 1) { this.pick = { kind: 'slot', slots: a.at, fn: a.fn }; this.render(); return; }
     this.act(() => a.fn(a.at && a.at[0] !== 'X' && a.at[0] !== 'M0' ? a.at[0] : undefined));
   }
-  cancel() { this.closeMenu(); if (this.pick) { this.pick = null; sfx('back'); this.render(); } }
+  cancel() { this.closeMenu(); if (this.pick && !this.pick.mandatory) { this.pick = null; sfx('back'); this.render(); } }
   async act(fn) {
     if (this.busy) return;
     this.pick = null; this.busy = true; this.closeMenu(); this.render();
@@ -431,8 +434,25 @@ export class Battle {
         const src = k === 'tutor' ? d.list : d.top, ok = k === 'tutor' ? d.list : d.ok;
         return this.options(k === 'tutor' ? T('اختر سلاحًا من مجموعتك', 'Choose a weapon from your deck') : T('اختر بطاقة من أعلى المجموعة', 'Choose a card from the top of the deck'), '', src.map((id) => ({ v: id, id, t: esc(N(id)), sub: this.brief(id), cost: C(id).type === 'protocol' ? C(id).runCost : C(id).type === 'armor' ? C(id).plus || null : C(id).cost, off: !ok.includes(id), k: COL[{ weapon: 'W', armor: 'A', system: 'S', protocol: 'proto' }[C(id).type]] || COL.cmd })), { ic: 'cards' });
       }
+      case 'pickBay': {
+        const txt = d.kind === 'jam' ? T('انقر خانة النظام التي تشوّشها على ميكا الخصم', 'Click the enemy system bay to jam') : T('إصابة بالالتحام! انقر خانة السلاح أو النظام التي تشلّها', 'Melee hit! Click the enemy weapon or system bay to stun');
+        return this.boardPick(d.target, d.list, txt, 'aim');
+      }
+      case 'retarget': {
+        const txt = d.kind === 'photon' ? T('مرآة الفوتون: انقر صفيحة الخصم التي تعكس عليها الهجوم', 'Photon Mirror: click the enemy plate to reflect the attack onto') : T('توجيه الدفاع: انقر الصفيحة التي تستقبل الضربة', 'Redirect hit: click your plate that will take the blow');
+        return this.boardPick(d.target, d.list, txt, d.kind === 'photon' ? 'aim' : 'legal');
+      }
+      case 'pickHandCard':
+        return this.options(T('اختطاف الإشارة', 'Signal Hijack'), T('اختر بطاقة مقلوبة من يد الخصم ليرميها', 'Choose a hidden card in the enemy hand to scrap'), Array.from({ length: d.count }, (_, i) => ({ v: i, ic: 'cards', t: `${T('بطاقة', 'Card')} #${i + 1}`, sub: T('مقلوبة في يد الخصم', 'Face-down in enemy hand'), k: COL.proto })), { ic: 'hex', tone: 'vio', def: 0 });
     }
     return null;
+  }
+  boardPick(pid, list, hint, tone = 'aim') {
+    return new Promise((res) => {
+      this.lunge(null); this.closeMenu();
+      this.pick = { kind: 'boardPick', pid, list, hint, tone, mandatory: true, fn: (t, i) => { const picked = list.find((q) => q.i === i && (q.t === t || (q.t === 'O' && t === 'W'))) || list[0]; this.pick = null; this.hintT = null; this.render(); res(picked); } };
+      this.render();
+    });
   }
   /* a card in one or two lines, for a list */
   brief(id) {
@@ -448,6 +468,7 @@ export class Battle {
     const G = () => this.G;
     return {
       peek: () => { if (!this.pick) this.closeMenu(); }, nope: (a, b) => {},
+      bpick: (a) => { const [t, i] = a.split(':'), P = this.pick; if (P && P.kind === 'boardPick') P.fn(t, +i); },
       menu: () => this.pause(), rules: async () => (await import('./meta.js')).openManual(), full: () => toggleFull(), log: () => this.toggleLog(),
       speed: () => { this.speed = this.speed >= 3 ? 1 : this.speed + (this.speed < 2 ? 0.5 : 1); SET.speed = this.speed; this.fx2.speed = this.speed; this.tools(); },
       next: () => this.next(),
@@ -553,7 +574,7 @@ export class Battle {
   onKey(e) {
     if (this.rdSkip && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { this.rdSkip(); return true; }
     if (this.dock && this.dockKey && this.dockKey(e)) return true;
-    if (e.key === 'Escape') { if (this.menuEl || this.pick) this.cancel(); else this.pause(); return true; }
+    if (e.key === 'Escape') { if (this.menuEl || (this.pick && !this.pick.mandatory)) this.cancel(); else if (!this.pick) this.pause(); return true; }
     if (e.key === ' ' && !this.dock) { const m = this.mode === 'main' && !this.G.p.pri && this.G.turn <= 2 && this.G.p.hand.some(E.isMech); if (!m && this.mode) { sfx('click'); this.next(); } return true; }
     if (/^[lL]$/.test(e.key) || e.key === 'م') { this.toggleLog(); return true; }
     if (/^[hH?]$/.test(e.key)) { import('./meta.js').then((m) => m.openManual()); return true; }
