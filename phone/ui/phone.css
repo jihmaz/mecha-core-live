@@ -74,7 +74,7 @@ input[type=checkbox]{width:2.2rem;height:2.2rem;accent-color:var(--or)}
 .fc{position:absolute;z-index:9;inset:auto!important;left:50%!important;bottom:-1.2rem!important;translate:-50% 0;transform:none;background:#d8281e;color:#fff;font-size:1.45rem;font-weight:700;line-height:1.55;padding:0 .7rem;white-space:nowrap;border:0;border-radius:0}.fc.unk{background:#243247;color:#ffd48a;box-shadow:inset 0 0 0 .14rem #ffb84a}.fc .gi{font-size:1.1rem;width:1em;height:1em;display:inline}.slot:has(.fc){z-index:8}
 /* the Mech: the whole painting, then hull and energy */
 .v.mm .ar{height:13.2em;bottom:auto}.v.mm .vi{inset:.08em}.v.mm::before{height:.24em;inset-inline:.08em;top:.08em}.v.mm.on .sg{display:none}
-.mm .mn4{left:.3em;right:.3em;bottom:2.6em;font:600 .92em/1.55 Chg;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 .4em #000,0 0 .2em #000}.v.mm .fr4{box-shadow:inset 0 -3.4em 1.8em -1em #0a0f16}
+.mm .mn4{left:.3em;right:.3em;bottom:3.2em;font:600 .92em/1.55 Chg;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 .4em #000,0 0 .2em #000}.v.mm .fr4{box-shadow:inset 0 -3.4em 1.8em -1em #0a0f16}
 .mm .hb{left:0;right:0;bottom:2.2em;height:.28em;background:#2a333f}.mm .hb b,.mm .eb b{position:absolute;inset-block:0;inset-inline-start:0;background:#7fe0a4}.mm .hb.lo b{background:#ff6a4a}.mm .hb u{position:absolute;inset-block:-.08em;width:.1em;background:#ffd46a}
 .mm .eb{left:0;right:0;bottom:0;height:.24em;background:#232c38}.mm .eb b{background:#62d6ff}.mm .eb.ch b{background:#ffb04a}
 .mm .mv{left:.5em;right:.5em;bottom:.3em;height:1.85em;display:flex;justify-content:space-between;align-items:center;direction:ltr}.mm .mv span{display:flex;align-items:center;gap:.18em}.mm .mv b{font-size:1.62em;font-weight:700;line-height:1;color:#fff}.mm .mv u{font-size:.5em;font-weight:500;color:#a9b8c8}.mm .mv .gi{width:.8em;height:.8em;color:#7fe0a4}.mm .nv .gi{color:#62d6ff}.mm .nv b{color:#8fe3ff;font-size:1.36em}.mm .hv.lo b,.mm .hv.lo .gi{color:#ff8a6a}
@@ -325,8 +325,7 @@ html.big :is(.pl-x,.hint,.coach p,.set>div>span,.mn p,.fo p,.pc p,.vs p,.cmpg>p,
 /* safe sectors of the enemy beside what the shot would do */
 .fc .fcr{font:600 .62em/1 Chg;font-style:normal;margin-inline-end:.5em;padding:.15em .4em;background:#12805f;vertical-align:middle}
 /* half hull on the bar of the Mech, with its figure */
-.mm .hb u.hfl{width:.1em;background:#fff}.mm .hb u.hfl s{position:absolute;bottom:.28em;left:50%;translate:-50% 0;padding:0 .22em;font:700 .62em/1.35 Oxa;text-decoration:none;color:#fff;background:#10161fd9;white-space:nowrap}.mm .hb u.hfl.dn2 s{color:#ffb39a}
-.mm .hb u.hfl s{bottom:auto;top:.42em}
+.mm .hb u.hfl,.mm .hb u.odl{width:.1em;background:#fff}.mm .hb u.odl{background:#ffd46a}.mm .hb :is(u.hfl,u.odl) s{position:absolute;bottom:.28em;left:50%;translate:-50% 0;padding:0 .22em;font:700 .62em/1.35 Oxa;text-decoration:none;color:#fff;background:#10161fd9;white-space:nowrap}.mm .hb u.hfl.dn2 s{color:#ffb39a}.mm .hb u.odl s{color:#ffd46a}.mm .hb u.odl.on s{color:#ff8a6a}
 /* the targeting radar */
 .rdr{position:absolute;z-index:26;translate:-50% -50%;pointer-events:none;animation:rdin .16s ease-out both}@keyframes rdin{from{opacity:0;scale:1.25}}.rdr.out{opacity:0;transition:opacity .16s}
 .rdr svg{width:100%;height:100%;overflow:visible;display:block}.rd0{fill:#06101a47;stroke:var(--rc);stroke-width:1.4}.rd1{fill:none;stroke:#06101ad0;stroke-width:38}.rdt{fill:none;stroke:#cfe3f5;stroke-width:1;opacity:.75}

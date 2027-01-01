@@ -16,6 +16,7 @@ import {
   meleeAmp,
   nm,
   noteStance,
+  odLine,
   plates,
   safeBase,
   soundHull,
@@ -25,7 +26,6 @@ import {
   STANCE_N,
   stunned,
   takeAura,
-  thrOD,
 } from './state.js';
 import { C, OPP } from './cards.js';
 import { mechLv, mechPts } from './board.js';
@@ -662,7 +662,7 @@ export async function checkOD(G, pid) {
 export function checkODsync(G, pid) {
   const m = G[pid].pri;
   if (!m || m.od) return false;
-  if (m.hull > 0 && m.hull < m.maxHull * thrOD(m)) {
+  if (m.hull > 0 && m.hull <= odLine(m)) {
     m.od = true;
     m.st.heat = 0;
     m.st.stun = [];

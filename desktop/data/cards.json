@@ -3905,7 +3905,7 @@
       "fac": "Vanguard",
       "cost": 2,
       "kind": "BOOST_OVERDRIVE_THRESHOLD",
-      "text": "While online, OVERDRIVE latches below 40% hull instead of the printed 30%.",
+      "text": "While online, OVERDRIVE latches at 40% hull or less instead of 30% (rounded down).",
       "thr": 0.4,
       "oneShot": false
     },

@@ -234,7 +234,7 @@ export function thrOD(m) {
   return m.S.some((s) => s && s.on && C(s.cid).kind === 'BOOST_OVERDRIVE_THRESHOLD') ? 0.4 : 0.3;
 }
 export function odLine(m) {
-  return Math.ceil(m.maxHull * thrOD(m) - 1e-9);
+  return Math.floor(m.maxHull * thrOD(m) + 1e-9);
 }
 export function plates(m) {
   const L = [];
