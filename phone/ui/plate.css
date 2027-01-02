@@ -1,0 +1,97 @@
+/* Trial: "white armour plate" (design 1). One plate, thin seams, one cut corner, orange only under the pointer. Loaded last. */
+html{--t-pl:#f4f7fb;--t-tx:#14171d;--t-mu:#465366;--t-fa:#6b7788;--t-ln:#cdd6e1;--t-sf:#dde5ee;--t-on:#14171d;--t-ontx:#fff;--t-bad:#a91f14;--t-cut:polygon(0 0,100% 0,100% 100%,.95rem 100%,0 calc(100% - .95rem))}
+html[data-look=dark]{--t-pl:#181e28;--t-tx:#eef2f7;--t-mu:#a9b7c8;--t-fa:#8391a4;--t-ln:#313c4c;--t-sf:#2a3443;--t-on:#eef2f7;--t-ontx:#14171d;--t-bad:#ff9d92}
+/* anything sitting on a plate reads with the plate's colours; printed cards keep their own */
+html :is(.pan,.dlg:not(.rvd):not(.fin) .dlg-in,.opc,.hd){--pn:var(--t-pl);--pn2:var(--t-sf);--ink:var(--t-tx);--dim:var(--t-mu);--faint:var(--t-fa);--ln:var(--t-ln);--line:var(--t-ln);--line2:var(--t-ln)}
+html :is(.card,.v,.fcard){--pn:#14171d;--pn2:#1d222b;--ink:#eef2f7;--dim:#a9b4c2;--faint:#7d8998;--ln:#ffffff1c;--line:#ffffff1c;--line2:#ffffff2e}
+
+html body :is(.pan,.dlg:not(.rvd):not(.fin) .dlg-in){background:var(--t-pl)!important;color:var(--t-tx);border:0!important;box-shadow:none!important;clip-path:var(--t-cut)}
+html body .bd .pan{color:var(--t-tx)}
+html body .dlg:not(.rvd):not(.fin) .dlg-in>h2{background:none;color:var(--t-tx);border:0;clip-path:none;padding:0}
+html body .dlg :is(h2,h3,p,.dlg-p){color:var(--t-tx)}
+html body .dlg .x{background:var(--t-sf)!important;color:var(--t-tx)!important;border:0!important;box-shadow:none;clip-path:var(--t-cut)}
+
+html body .hd{background:var(--t-pl)!important;color:var(--t-tx)!important;border:0;text-shadow:none}
+html body .hd :is([data-a="back"],.bk){background:none!important;color:var(--t-tx)!important;border:0!important;box-shadow:none!important;clip-path:none!important;border-inline-end:1px solid var(--t-ln)!important}
+html body .hd h1{background:none;color:var(--t-tx);border:0;clip-path:none}
+html body .hd .res-l{background:none;color:var(--t-tx);border:0;clip-path:none}
+
+html body .btn:not(#bt .btn){background:var(--t-sf)!important;color:var(--t-tx)!important;border:0!important;box-shadow:none!important;clip-path:var(--t-cut)}
+html body .btn.pri:not(#bt .btn){background:var(--or)!important;color:#fff!important}
+html body .btn.danger:not(#bt .btn){color:var(--t-bad)!important}
+@media(hover:hover){
+html body .btn:not(#bt .btn):not(:disabled):not(.dis):hover{background:var(--or)!important;color:#fff!important}
+html body .btn.pri:not(#bt .btn):not(:disabled):hover{background:var(--t-on)!important;color:var(--t-ontx)!important}
+}
+html body .btn.on:not(#bt .btn){background:var(--t-on)!important;color:var(--t-ontx)!important}
+html body :is(.seg button,.tab,.tys button){background:var(--t-sf)!important;color:var(--t-tx)!important;border:0!important;box-shadow:none!important;clip-path:none}
+html body .seg{gap:1px}
+html body .seg button:last-child{clip-path:var(--t-cut)}
+html body :is(.seg button.on,.tab.on,.tys button.on){background:var(--t-on)!important;color:var(--t-ontx)!important}
+@media(hover:hover){html body :is(.seg button:not(.on),.tab:not(.on),.tys button:not(.on)):hover{background:var(--or)!important;color:#fff!important}}
+html body :is(.tab,.tys button,.seg button) small{color:inherit}
+html body .sw{background:var(--t-sf);border:0;clip-path:none}
+html body .sw::after{background:var(--t-on)}
+html body .sw.on{background:var(--or)}
+html body .sw.on::after{background:var(--t-pl)}
+html body .set>div{border-color:var(--t-ln)}
+html body .set small{color:var(--t-mu)}
+
+html body .opc{background:var(--t-pl)!important;color:var(--t-tx)!important;border:0!important;box-shadow:none!important;clip-path:var(--t-cut)}
+html body .opc small{color:var(--t-mu)}
+html body .opc.on{background:var(--or)!important;color:#fff!important}
+html body .opc.on small{color:#fff!important}
+
+html body .hr-n{background:#14171d!important;color:#fff!important;border:0!important;box-shadow:none;clip-path:var(--t-cut)}
+html body .hr-n:hover{background:var(--or)!important;color:#fff!important;transform:none}
+
+/* in the match only the command buttons change; the table stays as it is */
+html body #bt .acts .btn{border:0;box-shadow:none;clip-path:var(--t-cut)}
+html body #bt .acts .btn.pri{background:var(--or)!important;color:#fff!important;box-shadow:none}
+html body #bt .tool{border:0;box-shadow:none}
+
+/* ---- main menu: one plate, equal rows, the row under the pointer turns orange ---- */
+html body .scr:has(.title) .felt{background:var(--t-pl)!important;filter:none;inset:0}
+html body .scr:has(.title) .felt::before,html body .scr:has(.title) .felt::after{display:none}
+html body .scr:has(.title) .hr-l{display:none}
+html body .title .mcl{color:var(--t-tx)}
+html body .title .logo{-webkit-text-stroke:0;filter:none;color:var(--t-tx)}
+html body .title .logo-s{display:none}
+html body .scr .title .mm button{background:none!important;color:var(--t-tx)!important;border:0!important;border-top:1px solid var(--t-ln)!important;box-shadow:none!important;clip-path:none!important;margin:0!important;transition:background-color .12s,color .12s!important}
+html body .scr .title .mm button small{color:var(--t-mu)!important}
+html body .scr .title .mm button .gi{color:var(--t-mu)!important}
+html body .scr .title .mm button:is(:nth-child(1),:nth-child(6),:nth-child(7)) small{display:none}
+html body .scr .title .mm button:is(:active,:focus-visible){background:var(--or)!important;color:#fff!important}
+html body .scr .title .mm button:is(:active,:focus-visible) :is(small,.gi){color:#fff!important}
+@media(hover:hover){
+html body .scr .title .mm button:hover{background:var(--or)!important;color:#fff!important}
+html body .scr .title .mm button:hover :is(small,.gi){color:#fff!important}
+}
+
+/* phone menu geometry */
+html body .scr:has(.title) .hrs{height:56vh;min-height:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 5vh),0 100%)}
+[dir=ltr] body .scr:has(.title) .hrs{clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 5vh))}
+html body .scr:has(.title) .hr-n{top:calc(56vh - 13.5vh)}
+html body .title{inset:auto 0 0}
+html body .title .logo{bottom:calc(100% + 1vh);inset-inline-start:1.6rem;font-size:4rem}
+html body .title .logo .mcl-l{width:24rem}
+html body .scr .title .mm:is(nav){display:flex;flex-direction:column;gap:0!important;margin:0}
+html body .scr .title .mm button{grid-column:auto;width:100%;height:5.9vh;min-height:0!important;display:flex;align-items:center;gap:1rem;padding:0 1.6rem!important;font-size:1.6rem}
+html body .scr .title .mm button>span{flex:1;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+html body .scr .title .mm button small{white-space:nowrap}
+html body .scr .title .mm button:last-child{height:calc(5.9vh + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)!important}
+
+/* fixes after the first look */
+html body .opc.on{box-shadow:none!important}
+html body .scr .hd,html body .scr .hd h1,html body .scr .hd .res-l{text-shadow:none!important}
+html body .scr .hd h1{background:none!important}
+html body .dr{--ink:#eef2f7;--dim:#a9b4c2;--faint:#7d8998;color:#eef2f7}
+html body .dls h4 b,html body .pan .dkc b{color:var(--t-tx)}
+html body .cmp b{color:var(--t-tx)!important}
+
+/* text that was hard-coded light, now on a plate */
+html body :is(.pan,.dlg:not(.rvd):not(.fin) .dlg-in) :is(.d-row h4,.d-terms b,.pu b,.pt4,.slaw h4,.tr .tn,.dy .now,.cq.in,.nd span){color:var(--t-tx)}
+html body :is(.pan,.dlg:not(.rvd):not(.fin) .dlg-in) :is(.d-row p,.dlg-p,.mn p,.fo p,.pz,.pz span b,.rv-p){color:var(--t-mu)}
+html body :is(.mn,.fo) :is(p,li){color:var(--t-mu)}
+html body :is(.mn,.fo) article{--pn:var(--t-pl);--ink:var(--t-tx);--dim:var(--t-mu);--faint:var(--t-fa);background:var(--t-pl);color:var(--t-tx)}
+html[data-look] body .scr:has(.title) .felt{transform:none!important;translate:none!important;inset:0!important;width:100%!important;height:100%!important;left:0!important;right:auto!important;margin:0!important;animation:none!important}
