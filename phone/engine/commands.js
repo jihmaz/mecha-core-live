@@ -22,7 +22,7 @@ export const CFX = {
     can: (G, p) => (G[p].pri.nrg < G[p].pri.maxNrg ? null : 'Reactor already full'),
     fn: (G, p) => {
       const m = G[p].pri;
-      m.nrg = Math.min(m.maxNrg, m.nrg + 2);
+      m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 2));
     },
   },
   CMD_10_OVERSPEED: { can: (G, p) => (G[p].pri.W.some((w) => w) ? null : 'No mounted weapon'), fn: (G, p) => addAura(G[p], 'overspeed', 1) },

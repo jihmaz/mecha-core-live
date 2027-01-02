@@ -182,7 +182,8 @@ export function plusCard(id) {
   if (!CARDS[nid]) CARDS[nid] = { ...C(b), id: nid, cost: C(b).cost + n, plus: n };
   return nid;
 }
-/* ---------- ON-HIT, before damage lands (may rewrite h.d) ---------- */
+/* ---------- ON-HIT, before damage lands (may rewrite h.d) ----------
+   Inductive, Piezo, Counter-Battery, Abrasive and the Siphon Shroud answer every shot that reaches them, not once an attack. */
 export const AXH = {
   ceramic(G, x) {
     x.h.d = 0;
@@ -229,11 +230,8 @@ export const AXH = {
   inductive(G, x) {
     if (x.ctx.fam !== 'eng') return;
     x.h.d = 0;
-    if (!x.ctx.indOn) {
-      x.ctx.indOn = 1;
-      const g = gain(x.dm, 2);
-      log(G, 'Inductive Super-Capacitor drinks the beam: +' + g + ' NRG.', x.def, 'good');
-    }
+    const g = gain(x.dm, 2);
+    log(G, 'Inductive Super-Capacitor drinks the beam: +' + g + ' NRG.', x.def, 'good');
   },
   slag(G, x) {
     if (x.dm.nrg >= 2 || x.h.d <= 0) return;
@@ -347,8 +345,7 @@ export const AXP = {
     }
   },
   piezo(G, x) {
-    if (!x.broke && x.ab > 0 && !x.ctx.piezoOn) {
-      x.ctx.piezoOn = 1;
+    if (!x.broke && x.ab > 0) {
       const g = gain(x.dm, 1);
       if (g) log(G, 'Piezo-Kinetic Dynamo: +1 NRG.', x.def, 'good');
     }
@@ -361,8 +358,7 @@ export const AXP = {
     }
   },
   async counterbattery(G, x) {
-    if (x.ctx.fam === 'bal' && !x.broke && !x.ctx.cbOn && x.am) {
-      x.ctx.cbOn = 1;
+    if (x.ctx.fam === 'bal' && !x.broke && x.am && x.am.hull > 0) {
       const n = liveW(x.dm).filter((i) => C(x.dm.W[i].cid).fam === 'bal').length;
       if (n) {
         log(G, 'Counter-Battery Array answers with ' + n + ' free return shot' + (n > 1 ? 's' : '') + '.', x.att, 'bad');
@@ -372,15 +368,13 @@ export const AXP = {
   },
   abrasive(G, x) {
     const w = x.ctx.wslot;
-    if (w && x.am && x.am.W[x.ctx.wi] === w && !x.ctx.abrOn && x.ab > 0) {
-      x.ctx.abrOn = 1;
+    if (w && x.am && x.am.W[x.ctx.wi] === w && w.dur > 0 && x.ab > 0) {
       w.dur = Math.max(0, w.dur - 1);
       log(G, 'Abrasive Grit grinds ' + nm(w.cid) + ': −1 durability.', x.att, 'bad');
     }
   },
   ghostleech(G, x) {
-    if (!x.broke && x.ab > 0 && !x.ctx.glOn && x.am) {
-      x.ctx.glOn = 1;
+    if (!x.broke && x.ab > 0 && x.am) {
       const t = x.am.reboot ? 0 : drain(x.am, 1);
       const g = gain(x.dm, 1);
       log(G, 'Spectral Siphon Shroud siphons ' + t + ' NRG from the attacker (+' + g + ' banked).', x.def, 'good');

@@ -199,7 +199,7 @@ export function installExpansion() {
         ai: (G, p) => G[p].pri.nrg <= G[p].pri.maxNrg - 4,
         fn: (G, p) => {
           const m = G[p].pri,
-            g = Math.min(4, m.maxNrg - m.nrg);
+            g = Math.max(0, Math.min(4, m.maxNrg - m.nrg));
           m.nrg += g;
           log(G, 'Adrenal Surge: +' + g + ' NRG.', p);
         },
@@ -254,7 +254,7 @@ export function installExpansion() {
           const m = G[p].pri,
             em = G[OPP(p)].pri;
           const d = drain(em, 3);
-          m.nrg = Math.min(m.maxNrg, m.nrg + d);
+          m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + d));
           log(G, 'Siphon Net steals ' + d + ' NRG.', p);
         },
       },
@@ -264,7 +264,7 @@ export function installExpansion() {
           x.void = true;
           x.voidWhy = 'Siphon Net';
           const m = G[o].pri;
-          m.nrg = Math.min(m.maxNrg, m.nrg + 2);
+          m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 2));
           log(G, 'Siphon Net swallows the beam: +2 NRG.', o, 'good');
         },
       },
@@ -381,7 +381,7 @@ export function installExpansion() {
         fn: (G, o) => {
           const m = G[o].pri;
           m.hull = 1;
-          m.nrg = Math.min(m.maxNrg, m.nrg + 5);
+          m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 5));
           log(G, 'OVERCLOCK CASCADE! Survives at 1 hull, +5 NRG.', o, 'good');
         },
       },
@@ -484,7 +484,7 @@ export function installExpansion() {
         ai: (G, p) => G[p].hand.length <= 4,
         fn: async (G, p) => {
           const m = G[p].pri;
-          m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+          m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
           log(G, 'Kinetic Mirror: +1 NRG, draw 1.', p);
           await drawCards(G, p, 1, 'proto');
         },
@@ -733,7 +733,7 @@ export function installExpansion() {
       },
       fn: (G, p) => {
         const m = G[p].pri;
-        const g = Math.min(4, m.maxNrg - m.nrg);
+        const g = Math.max(0, Math.min(4, m.maxNrg - m.nrg));
         m.nrg += g;
         m.hull = Math.max(1, m.hull - 2);
         log(G, 'Reactor Spike: +' + g + ' NRG, −2 hull.', p);
@@ -790,7 +790,7 @@ export function installExpansion() {
       fn: (G, p) => {
         const m = G[p].pri;
         cleanse(m);
-        m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
         log(G, 'Coolant Flush: statuses purged, +1 NRG.', p);
       },
     },

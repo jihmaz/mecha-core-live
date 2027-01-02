@@ -105,9 +105,9 @@ export const ULT = {
   'Kinetic Overload': ['نصف الضرر الذي تلقته منذ دورها السابق يعود على هيكل الخصم.', 'Half the damage taken since its last turn goes back into the enemy hull.'],
 };
 export const FRAME = {
-  assault: ['تهاجم بالالتحام في أي وضعية، والاحتياطي منها في الهانجر يزيد أول ضربة 1.', 'Can use melee in any stance; each reserve in the hangar adds +1 to the first hit.'],
-  tank: ['التحامها الأساسي أقوى 2، والاحتياطي منها يصلح نقطة هيكل كل دور حتى 5.', 'Basic melee +2; each reserve repairs 1 hull per turn, up to 5.'],
-  recon: ['أول هجوم لها في وضعية الهجوم لا يُراوَغ، وكل احتياطي منها يطفئ قطاعًا آمنًا من رادار الخصم.', 'Its first Assault attack cannot be dodged; each reserve puts out one safe sector of the enemy radar.'],
+  assault: ['تهاجم بالالتحام في أي وضعية، وهي في خانة الدعم تزيد أول ضربة في دورك 1.', 'Can use melee in any stance; in the Support Bay it adds +1 to your first hit each turn.'],
+  tank: ['التحامها الأساسي أقوى 2، وهي في خانة الدعم تصلح نقطة هيكل كل دور حتى 5.', 'Basic melee +2; in the Support Bay it repairs 1 hull per turn, up to 5.'],
+  recon: ['أول هجوم لها في وضعية الهجوم لا يُراوَغ، وهي في خانة الدعم تجعل إخفاء الدرع أو استبداله أرخص 1 وتطفئ قطاعًا آمنًا من رادار الخصم.', 'Its first Assault attack cannot be dodged; in the Support Bay it makes hiding or refitting a plate cost 1 less and puts out one safe sector of the enemy radar.'],
 };
 /* the words of a card at reading size, for the sheet that opens over the table */
 export function factsHtml(id) {

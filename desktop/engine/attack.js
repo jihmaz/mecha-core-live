@@ -402,7 +402,7 @@ export async function playReaction(G, def, x, ctx) {
     case 'COUNTER_BATTERY':
       ctx.counterBattery = c.dmg || 4;
       if (c.gain) {
-        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        const g = Math.max(0, Math.min(c.gain, m.maxNrg - m.nrg));
         if (g > 0) m.nrg += g;
       }
       break;
@@ -410,7 +410,7 @@ export async function playReaction(G, def, x, ctx) {
       ctx.void = true;
       ctx.voidWhy = 'Flux Inverter';
       const carried = ctx.wc.dmg * ctx.shots;
-      const g = Math.min(Math.ceil(carried / 2), m.maxNrg - m.nrg);
+      const g = Math.max(0, Math.min(Math.ceil(carried / 2), m.maxNrg - m.nrg));
       m.nrg += g;
       log(G, 'The beam is bled into the reactor: +' + g + ' NRG.', def);
       break;

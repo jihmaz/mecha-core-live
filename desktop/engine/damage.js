@@ -8,6 +8,7 @@ import {
   field,
   getAbs,
   hangarAura,
+  syncBays,
   isMech,
   liveW,
   loadedBays,
@@ -205,7 +206,7 @@ export async function resolveHits(G, ctx) {
       const all = d <= soak;
       log(G, nm(s.cid) + ' soaks ' + (all ? 'shot ' + (k + 1) : soak + ' of shot ' + (k + 1) + "'s damage") + '.', def);
       if (dc.gain) {
-        const g = Math.min(dc.gain, dm.maxNrg - dm.nrg);
+        const g = Math.max(0, Math.min(dc.gain, dm.maxNrg - dm.nrg));
         if (g > 0) dm.nrg += g;
       }
       if (s.charges <= 0) {
@@ -231,6 +232,7 @@ export async function resolveHits(G, ctx) {
           A.grave.push(b.cid);
           b.cid = null;
           b.sealed = true;
+          syncBays(G, att);
           log(G, "IFF spoof wrecks a reserve in the attacker's hangar!", att, 'bad');
         }
       }
@@ -347,7 +349,7 @@ export async function resolveHits(G, ctx) {
       if (ctx.wc.fx === 'flurry' && D.pri) stunsLanded++;
       if (!tgt && ctx.wc.fx === 'drain' && D.pri && am) {
         const st = drain(dm, ctx.wc.fxv || 2);
-        am.nrg = Math.min(am.maxNrg, am.nrg + st);
+        am.nrg = Math.max(am.nrg, Math.min(am.maxNrg, am.nrg + st));
         if (st) log(G, ctx.wc.name + ' steals ' + st + ' NRG.', att);
       }
     }
@@ -465,7 +467,7 @@ export async function resolveHits(G, ctx) {
     }
   }
   if (A.pri === am && D.pri && am.perk === 'siphon' && ctx.hullDmg > 0 && drain(dm, 1)) {
-    am.nrg = Math.min(am.maxNrg, am.nrg + 1);
+    am.nrg = Math.max(am.nrg, Math.min(am.maxNrg, am.nrg + 1));
     log(G, nm(am.cid) + ' steals 1 NRG.', att, 'good');
   }
   if (A.pri === am && am.perk === 'plunder' && ctx.broke && A.deck.length && A.hand.length < 10) {
@@ -839,7 +841,7 @@ export async function ultimate(G, pid) {
     }
     case 'Energy Drain': {
       const d = drain(em, Math.floor(em.nrg / 2));
-      const g = Math.min(d, m.maxNrg - m.nrg);
+      const g = Math.max(0, Math.min(d, m.maxNrg - m.nrg));
       m.nrg += g;
       log(G, 'Stole ' + d + ' NRG (banked ' + g + ').', pid);
       break;

@@ -58,6 +58,7 @@ export function mkPlayer(G, id, deck, name) {
     phaseFirst: true,
     precision: false,
     launchBonus: false,
+    pairT: 0,
     stats: { dmg: 0, shots: 0, cmds: 0, resp: 0 },
   };
 }
@@ -258,10 +259,41 @@ export function mechsInHand(P) {
 export function loadedBays(P) {
   return P.hangar.map((b, i) => (b.cid && !b.sealed ? i : -1)).filter((i) => i >= 0);
 }
+/* HANGAR BAYS. The first bay is the Support Bay: the Mech in it lends the aura of its class. The second is the Launch Bay: no aura, but the Mech
+   that launches from it arrives with more energy and a barrier. A third bay, in the long match, is another Support Bay.
+   With both bays full, two Mechs of one class raise the Primary's maximum energy, and two different classes take 1 off the first upgrade
+   that costs anything in each of one's turns. When the last point is spent, whatever is still parked is stripped for the Primary. */
+export const BAY_N = { launchNrg: 2, launchBar: 2, salvageHull: 2, salvageNrg: 2, pairNrg: 1, pairSave: 1 };
+export const isLaunchBay = (i) => i === 1;
 export function hangarAura(G, pid, frame) {
   const P = G[pid];
   if (aura(P, 'hangarSupp')) return 0;
-  return P.hangar.filter((b) => b.cid && !b.sealed && C(b.cid).frame === frame).length;
+  return P.hangar.filter((b, i) => b.cid && !b.sealed && !isLaunchBay(i) && C(b.cid).frame === frame).length;
+}
+/* 'same' | 'mixed' | null */
+export function bayPair(G, pid) {
+  const P = G[pid],
+    [a, b] = P.hangar;
+  if (!a || !b || !a.cid || !b.cid || a.sealed || b.sealed || aura(P, 'hangarSupp')) return null;
+  return C(a.cid).frame === C(b.cid).frame ? 'same' : 'mixed';
+}
+/* keeps the Primary's maximum energy in step with the pair; called wherever the bays, the Primary or the suppression can change */
+export function syncBays(G, pid) {
+  const m = G[pid].pri;
+  if (!m) return;
+  const on = bayPair(G, pid) === 'same';
+  if (on === !!m.pairN) return;
+  if (on) {
+    m.pairN = BAY_N.pairNrg;
+    m.maxNrg += m.pairN;
+    log(G, 'Hangar pair of one class: +' + m.pairN + ' max NRG.', pid, 'good');
+  } else {
+    const n = m.pairN;
+    m.maxNrg -= n;
+    if (m.nrg > m.maxNrg) m.nrg = Math.max(m.maxNrg, m.nrg - n);
+    m.pairN = 0;
+    log(G, 'Hangar pair broken: −' + n + ' max NRG.', pid);
+  }
 }
 export function dmgBonusMounted(m) {
   let b = m.dmgB + (stand(m, 'sponson') ? 1 : 0);

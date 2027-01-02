@@ -1,5 +1,5 @@
 import { C, OPP, fitsChassis } from './cards.js';
-import { aura, canSee, charging, dmgBonusMounted, getAbs, hangarAura, isMech, liveW, loadedBays, mechsInHand, phantom, plates, soundHull, spare, stanceGuard, stanceOpen, stunned } from './state.js';
+import { BAY_N, isLaunchBay, aura, canSee, charging, dmgBonusMounted, getAbs, hangarAura, isMech, liveW, loadedBays, mechsInHand, phantom, plates, soundHull, spare, stanceGuard, stanceOpen, stunned } from './state.js';
 import { aimable, armAct, axOf, famTag, runArmAct, stand, wCover } from './armor.js';
 import { attack, attackOptions, canMelee, fireCost, leastCost, meleeCost, nextTurn, pairOk } from './attack.js';
 import { canUlt, instBase, lethal, resolveHits, ultimate } from './damage.js';
@@ -169,7 +169,7 @@ export function makeAI(profile) {
           let bi = d.bays[0],
             bv = -1;
           d.bays.forEach((i) => {
-            const v = mechValue(C(P.hangar[i].cid));
+            const v = mechValue(C(P.hangar[i].cid)) + (isLaunchBay(i) ? BAY_N.launchNrg * 0.3 + BAY_N.launchBar : 0);
             if (v > bv) {
               bv = v;
               bi = i;
@@ -551,8 +551,8 @@ export async function aiMain(G, pid, PR) {
   }
   // MAIN commands
   await aiMainCommand(G, pid, PR);
-  // hangar: keep one Mech in reserve
-  if (mechsInHand(P).length && P.hangar.some((b) => !b.cid && !b.sealed) && loadedBays(P).length < 1) {
+  // hangar: keep one Mech in reserve, and a second when another is left in hand, so both bays work
+  while (P.hangar.some((b) => !b.cid && !b.sealed) && (loadedBays(P).length ? loadedBays(P).length < 2 && mechsInHand(P).length > 1 : mechsInHand(P).length)) {
     const L = P.hand.map((id, i) => (isMech(id) ? i : -1)).filter((i) => i >= 0);
     let bi = L[0],
       bv = -1;

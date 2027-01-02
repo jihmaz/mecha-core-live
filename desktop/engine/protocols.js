@@ -1,6 +1,6 @@
 import { C, OPP } from './cards.js';
 import { aimable, stunPush } from './armor.js';
-import { addAura, drain, getAbs, isMech, loadedBays, log, mechsInHand, nm, plates, stunned, RULES } from './state.js';
+import { addAura, drain, getAbs, isMech, loadedBays, log, mechsInHand, nm, plates, stunned, RULES, syncBays } from './state.js';
 import { breakPlate, hullHit } from './damage.js';
 import { afterAttack } from './attack.js';
 import { drawCards, exitReboot, revealAll, salvage } from './turn.js';
@@ -104,7 +104,7 @@ export const PFX = {
       fn(G, p) {
         const m = G[p].pri, k = m ? Math.max(1, m.cores.length) : 1;
         if (m) {
-          m.nrg = Math.min(m.maxNrg, m.nrg + k * 2);
+          m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + k * 2));
           m.prime = 1;
         }
         log(G, 'Core Ignition: +' + (k * 2) + ' NRG and next attack +2 per hit.', p, 'good');
@@ -115,7 +115,7 @@ export const PFX = {
       elig: (G, o) => G[o].pri && G[o].pri.cores.length >= 1,
       fn(G, o) {
         const m = G[o].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
         m.bar += 2;
         log(G, 'Core Ignition trap: +3 NRG and 2-point barrier.', o, 'good');
       },
@@ -283,7 +283,7 @@ export const PFX = {
       elig: () => true,
       fn: (G, o, x) => {
         const m = G[o].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
         if (x.why === 'dry') x.skip = true;
         log(G, 'Emergency Capacitance Buffer: +3 NRG' + (x.why === 'dry' ? ' — the lock is averted.' : '.'), o, 'good');
       },
@@ -295,7 +295,7 @@ export const PFX = {
       fn: (G, p) => {
         const m = G[p].pri;
         m.hull -= 2;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
         log(G, 'Surge Siphon: −2 hull, +3 NRG.', p);
       },
     },
@@ -356,7 +356,7 @@ export const PFX = {
       fn: (G, o, x) => {
         x.quench = true;
         const m = G[o].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
         log(G, 'Cryo-Coolant Purge nullifies the Heat Lock, +1 NRG.', o, 'good');
       },
     },
@@ -428,7 +428,7 @@ export const PFX = {
         const m = G[p].pri;
         const w = m.W.find((w) => w && w.dur > 1);
         w.dur = 1;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
         log(G, 'Bay Jettison: ' + nm(w.cid) + ' down to its last round, +3 NRG.', p);
       },
     },
@@ -593,6 +593,7 @@ export const PFX = {
     run: {
       fn: (G, p) => {
         addAura(G[OPP(p)], 'hangarSupp', 4);
+        syncBays(G, OPP(p));
         log(G, 'IFF Spoofing: enemy hangar auras suppressed for 2 turns.', p);
       },
     },
@@ -653,7 +654,7 @@ export const PFX = {
       elig: () => true,
       fn: (G, o) => {
         const m = G[o].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 2);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 2));
         m.st.heat = 0;
         m.st.stun = [];
         m.st.corr = null;
@@ -785,7 +786,7 @@ export const PFX = {
     run: {
       fn: (G, p) => {
         const m = G[p].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
         log(G, 'Flux Dampening Valve: +3 NRG.', p);
       },
     },
@@ -884,6 +885,7 @@ export const PFX = {
         const id = P.hand.splice(hi, 1)[0];
         b.cid = id;
         b.up = false;
+        syncBays(G, o);
         log(G, 'Hangar Retrieval Drone slams a reserve into the hangar.', o, 'good');
       },
     },
@@ -947,7 +949,7 @@ export const PFX = {
       fn: (G, o, x) => {
         x.quench = true;
         const m = G[o].pri;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
         log(G, 'Thermal Exhaust quenches the Heat Lock, +1 NRG.', o, 'good');
       },
     },
@@ -956,6 +958,7 @@ export const PFX = {
     run: {
       fn: (G, p) => {
         addAura(G[OPP(p)], 'hangarSupp', 4);
+        syncBays(G, OPP(p));
         log(G, 'Omni Jammer: enemy hangar auras blinded for 2 turns.', p);
       },
     },
@@ -1008,7 +1011,7 @@ export const PFX = {
         G[p].grave.push(m.W[bi].cid);
         log(G, 'Chop-Shop scraps ' + nm(m.W[bi].cid) + ' for +3 NRG.', p);
         m.W[bi] = null;
-        m.nrg = Math.min(m.maxNrg, m.nrg + 3);
+        m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 3));
       },
     },
     set: {

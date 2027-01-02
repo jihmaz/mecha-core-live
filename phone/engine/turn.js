@@ -1,4 +1,4 @@
-import { addAura, aura, charging, drain, field, isMech, loadedBays, log, mechsInHand, mkMech, nm, noteReveal, phantom, shuffle, spare, STANCE_N, stanceMend, stunned, takeAura, RULES } from './state.js';
+import { addAura, aura, charging, drain, field, isMech, loadedBays, log, mechsInHand, mkMech, nm, noteReveal, phantom, shuffle, spare, STANCE_N, stanceMend, stunned, syncBays, takeAura, BAY_N, isLaunchBay, RULES } from './state.js';
 import { trigger } from './protocols.js';
 import { DROP_TURNS, breakPlate, checkOD, destroyPrimary, hullHit, lose } from './damage.js';
 import { C, FAMN, OPP, STN, fitsChassis } from './cards.js';
@@ -108,6 +108,8 @@ export async function takeTurn(G, pid, resumed = false) {
     P.cmdSpent = false;
     P.phaseFirst = true;
     log(G, '— Turn ' + G.turn + ': ' + (pid === 'p' ? 'your turn' : G[pid].name) + ' —', pid, 'turn');
+    syncBays(G, 'p');
+    syncBays(G, 'e');
     await G.fx('turn', { pid });
     // a fallen Mech is replaced first, then the card is drawn; when nothing can replace it yet, the draw may still bring a Mech
     if (!P.pri && P.lostAny && (loadedBays(P).length || P.hand.some(isMech))) {
@@ -273,6 +275,11 @@ export async function launch(G, pid, bi) {
     P.pri.bar = (P.pri.bar || 0) + bonus.bar;
     log(G, 'Telemetry link pays off: +' + bonus.nrg + ' NRG and a ' + bonus.bar + '-point barrier.', pid, 'good');
   }
+  if (isLaunchBay(bi)) {
+    P.pri.nrg += BAY_N.launchNrg;
+    P.pri.bar = (P.pri.bar || 0) + BAY_N.launchBar;
+    log(G, 'Launch Bay: +' + BAY_N.launchNrg + ' NRG and a ' + BAY_N.launchBar + '-point barrier.', pid, 'good');
+  }
   log(
     G,
     (pid === 'p' ? 'Hangar bay ' + (bi + 1) + ' launches ' : G[pid].name + ' launches ') + nm(cid) + ' — fresh core, full hull and reactor.',
@@ -344,14 +351,14 @@ export async function standby(G, pid) {
     }
   }
   if (m.S.some((s, idx) => s && s.on && !stunned(m, 'S', idx) && C(s.cid).kind === 'PLATE_BATTERY') && m.A.some((x) => x && x.integ > 0)) {
-    m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+    m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
     const dmgd = m.A.filter((x) => x && x.integ > 0 && x.integ < x.max).sort((a, b) => a.integ - b.integ)[0];
     if (dmgd) dmgd.integ++;
   }
   if (m.S.some((s, idx) => s && s.on && !stunned(m, 'S', idx) && C(s.cid).kind === 'OVERCLOCK_BUS')) {
     const liveS = m.S.filter((s, idx) => s && s.on && !stunned(m, 'S', idx)).length;
     if (liveS >= 2) {
-      m.nrg = Math.min(m.maxNrg, m.nrg + 1);
+      m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + 1));
       const opp = G[O].pri;
       if (opp && opp.hull > 1) opp.hull -= 1;
     }
@@ -397,8 +404,8 @@ export async function standby(G, pid) {
     if (n) log(G, 'Corrosion Mist strips plating.', pid);
   }
   // 4. hangar repair crew
-  P.hangar.forEach((b) => {
-    if (b.cid && !b.sealed && C(b.cid).frame === 'tank' && b.ticks < 5 && m.hull < m.maxHull && !aura(P, 'hangarSupp')) {
+  P.hangar.forEach((b, i) => {
+    if (b.cid && !b.sealed && !isLaunchBay(i) && C(b.cid).frame === 'tank' && b.ticks < 5 && m.hull < m.maxHull && !aura(P, 'hangarSupp')) {
       m.hull++;
       b.ticks++;
       log(G, 'Hangar repair crew: +1 hull (' + b.ticks + '/5).', pid, 'good');
@@ -457,7 +464,7 @@ export async function standby(G, pid) {
 export function rebootDraw(G, pid) {
   const P = G[pid],
     m = P.pri;
-  if (m.trait === 'Overclock Reactor') return m.maxNrg - m.nrg;
+  if (m.trait === 'Overclock Reactor') return Math.max(0, m.maxNrg - m.nrg);
   const frac = { assault: 0, tank: 0.5, recon: 1 }[m.frame];
   let floor = Math.ceil(m.maxNrg * frac - 1e-9);
   if (spare(m, 'eng')) floor += 1;
@@ -486,7 +493,7 @@ export async function reactorStandby(G, pid) {
       return;
     }
     const d = rebootDraw(G, pid);
-    m.nrg = Math.min(m.maxNrg, m.nrg + d);
+    m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + d));
     log(G, 'Reboot draw +' + d + ' NRG (' + m.nrg + '/' + m.maxNrg + ').', pid);
     if (m.nrg >= m.maxNrg) {
       await exitReboot(G, pid, 'full');
@@ -498,7 +505,7 @@ export async function reactorStandby(G, pid) {
   }
   // the surge feeds a running reactor too, not only one in Reboot
   if (m.nrg > 0 && m.nrg < m.maxNrg && field(G, 'PROTO_38_SOLAR_FLARE') && !RULES.legacyFields && !(m.st.heat > 0) && !aura(P, 'noRecharge')) {
-    const d = Math.min(2, m.maxNrg - m.nrg);
+    const d = Math.max(0, Math.min(2, m.maxNrg - m.nrg));
     m.nrg += d;
     log(G, 'Solar Surge: +' + d + ' NRG.', pid, 'good');
   }
@@ -521,7 +528,7 @@ export async function reactorStandby(G, pid) {
       log(G, 'Reactor recharge suppressed.', pid, 'bad');
     } else {
       const d = rebootDraw(G, pid);
-      m.nrg = Math.min(m.maxNrg, m.nrg + d);
+      m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + d));
       log(G, 'Reboot draw +' + d + ' NRG.', pid);
     }
     m.rebootFresh = false;
@@ -604,7 +611,7 @@ export async function bootSystem(G, pid, i) {
   let msg = c.name + ' boots';
   switch (c.kind) {
     case 'CORE_RECOVERY': {
-      const g = Math.min(2, m.maxNrg - m.nrg);
+      const g = Math.max(0, Math.min(2, m.maxNrg - m.nrg));
       m.nrg += g;
       msg += ': +' + g + ' NRG. Welded cores return to hand on fall.';
       break;
@@ -622,7 +629,7 @@ export async function bootSystem(G, pid, i) {
     case 'RADAR':
       msg += ' — enemy stealth is readable.';
       if (c.gain) {
-        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        const g = Math.max(0, Math.min(c.gain, m.maxNrg - m.nrg));
         m.nrg += g;
         msg += ' +' + g + ' NRG.';
       }
@@ -630,7 +637,7 @@ export async function bootSystem(G, pid, i) {
     case 'DEEP_SCAN': {
       const n = revealAll(G, O, { hangar: false });
       msg += ': ' + n + ' enemy modules exposed.';
-      if (c.gain) { const g = Math.min(c.gain, m.maxNrg - m.nrg); m.nrg += g; msg += ' +' + g + ' NRG.'; }
+      if (c.gain) { const g = Math.max(0, Math.min(c.gain, m.maxNrg - m.nrg)); m.nrg += g; msg += ' +' + g + ' NRG.'; }
       if (c.draw) {
         msg += ' Draw ' + c.draw + '.';
         log(G, msg, pid);
@@ -653,7 +660,7 @@ export async function bootSystem(G, pid, i) {
     case 'TARGETING':
       msg += ': +' + c.amt + ' damage on mounted weapons.';
       if (c.scrapGain && P.grave.length >= 3) {
-        const g = Math.min(c.scrapGain, m.maxNrg - m.nrg);
+        const g = Math.max(0, Math.min(c.scrapGain, m.maxNrg - m.nrg));
         m.nrg += g;
         msg += ' +' + g + ' NRG from scrap.';
       }
@@ -679,7 +686,7 @@ export async function bootSystem(G, pid, i) {
       const id = salvage(P, G);
       msg += id ? ': ' + nm(id) + ' back to hand.' : ': nothing to salvage.';
       if (c.gain) {
-        const g = Math.min(c.gain, m.maxNrg - m.nrg);
+        const g = Math.max(0, Math.min(c.gain, m.maxNrg - m.nrg));
         m.nrg += g;
         msg += ' +' + g + ' NRG.';
       }
@@ -696,7 +703,7 @@ export async function bootSystem(G, pid, i) {
         shuffle(G, P.deck);
         msg += ': ' + (pid === 'p' ? nm(id) : 'a Weapon') + ' requisitioned from the deck.';
         if (c.gain) {
-          const g = Math.min(c.gain, m.maxNrg - m.nrg);
+          const g = Math.max(0, Math.min(c.gain, m.maxNrg - m.nrg));
           m.nrg += g;
           msg += ' +' + g + ' NRG.';
         }
@@ -718,7 +725,7 @@ export async function bootSystem(G, pid, i) {
       const em = E.pri;
       let d = 0;
       if (em) d = drain(em, c.drain);
-      const g = Math.min(c.gain, d, m.maxNrg - m.nrg);
+      const g = Math.max(0, Math.min(c.gain, d, m.maxNrg - m.nrg));
       m.nrg += g;
       msg += ': drains ' + d + (c.gain ? ', banks ' + g : '') + '.';
       free();
@@ -726,7 +733,7 @@ export async function bootSystem(G, pid, i) {
     }
     case 'PURGE_HEAT_LOCK':
       m.st.heat = 0;
-      m.nrg = Math.min(m.maxNrg, m.nrg + c.gain);
+      m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + c.gain));
       msg += ': Heat Lock purged, +' + c.gain + ' NRG.';
       free();
       break;
@@ -779,7 +786,7 @@ export async function bootSystem(G, pid, i) {
       m.st.stun = [];
       m.st.corr = null;
       m.st.cryo = 0;
-      m.nrg = Math.min(m.maxNrg, m.nrg + (c.gain || 0));
+      m.nrg = Math.max(m.nrg, Math.min(m.maxNrg, m.nrg + (c.gain || 0)));
       msg += ': every status purged.';
       free();
       break;
@@ -791,7 +798,7 @@ export async function bootSystem(G, pid, i) {
       msg += ': +' + c.amt + ' melee damage.';
       break;
     case 'PRE_CHARGE_HANGAR': {
-      const g = Math.min(c.amt, m.maxNrg - m.nrg);
+      const g = Math.max(0, Math.min(c.amt, m.maxNrg - m.nrg));
       m.nrg += g;
       msg += ': +' + g + ' NRG.';
       free();
@@ -912,6 +919,8 @@ export async function endPhase(G, pid) {
   await armEnd(G, pid);
   // auras of both commanders age
   for (const X of [G.p, G.e]) X.auras = X.auras.filter((a) => --a.left > 0);
+  syncBays(G, 'p');
+  syncBays(G, 'e');
   // fields age at every END
   G.fields = G.fields.filter((f) => {
     if (f.fresh) {

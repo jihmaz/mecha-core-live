@@ -96,13 +96,21 @@ export class Battle {
     const [x, y] = place(pid, t, i), m = t === 'M';
     return `<button class="slot ${t} ${o.cls || ''}" style="width:${m ? MW : CW}px;height:${m ? MH : CH}px;transform:${at(x, y, 0, o.r || 0)}" data-slot="${pid}:${t}:${i}" ${o.id ? `data-id="${o.id}"` : ''} ${o.act ? `data-a="${o.act}"${o.quiet ? ' data-quiet="1"' : ''}` : 'data-a="peek" data-quiet="1"'} ${o.tip ? `data-tip="${esc(o.tip)}"` : ''} aria-label="${esc(o.lab || '')}">${o.html ? solid(o.html, o.n || 1) : `<span class="zl">${o.lab || ''}</span>`}<i class="rg"></i></button>`;
   }
+  /* the two hangar bays: what each is called and what it does */
+  bayName(i) { return E.isLaunchBay(i) ? T('خانة الإنزال', 'Launch Bay') : T('خانة الدعم', 'Support Bay'); }
+  bayDoes(i, id) {
+    if (E.isLaunchBay(i)) return T(`إذا نزلت منها بدأت بحاجز ${E.BAY_N.launchBar} وطاقة إضافية ${E.BAY_N.launchNrg}، ولا تعطي أثرًا وهي فيها`, `Launching from here it starts with a ${E.BAY_N.launchBar}-point barrier and ${E.BAY_N.launchNrg} extra energy; it lends nothing while parked`);
+    return { tank: T('تصلح نقطة هيكل كل دور، حتى 5', 'Repairs 1 hull a turn, up to 5'), recon: T('إخفاء الدرع أو استبداله أرخص 1، ورادار الخصم أقل بقطاع آمن', 'Hiding or refitting a plate costs 1 less, and the enemy radar has one safe sector less'), assault: T('أول ضربة في دورك أقوى 1', 'Your first hit each turn deals +1') }[id && C(id).frame] || T('الميكا فيها تعطي أثر فئتها لميكاك', 'The Mech in it lends the effect of its class');
+  }
+  pairText(k) { return k === 'same' ? T(`خانتان من فئة واحدة: +${E.BAY_N.pairNrg} طاقة قصوى`, `Both bays, one class: +${E.BAY_N.pairNrg} max energy`) : k === 'mixed' ? T(`خانتان من فئتين: أول ترقية مدفوعة في دورك أرخص ${E.BAY_N.pairSave}`, `Both bays, two classes: the first paid upgrade of your turn costs ${E.BAY_N.pairSave} less`) : ''; }
+  bayTip(pid, i) { const b = this.G[pid].hangar[i], k = pid === 'p' ? E.bayPair(this.G, 'p') : null; return `<b>${this.bayName(i)}</b><br>${this.bayDoes(i, b.cid && (pid === 'p' || b.up) ? b.cid : '')}${k && i < 2 ? `<br>${this.pairText(k)}` : ''}`; }
   slot(pid, t, i) {
-    const G = this.G, m = G[pid].pri, P0 = this.pick, lab = t === 'H' ? T('هانجر', 'Hangar') : T(SLT[t][1], SLT[t][2]);
+    const G = this.G, m = G[pid].pri, P0 = this.pick, lab = t === 'H' ? this.bayName(i) : T(SLT[t][1], SLT[t][2]);
     if (t === 'H') {
       const b = G[pid].hangar[i];
       if (!b) return '';
       const lg = P0 && P0.kind === 'slot' && pid === 'p' && P0.slots.includes('H' + i), see = b.cid && (pid === 'p' || b.up);
-      return this.zone(pid, t, i, { lab: b.sealed ? T('مغلق', 'Sealed') : lab, cls: lg ? 'legal' : '', act: lg ? 'slot:H:' + i : '', id: see ? b.cid : '', html: b.cid ? (see ? card(b.cid, { on: 1 }) : back('on')) : '' });
+      return this.zone(pid, t, i, { lab: b.sealed ? T('مغلق', 'Sealed') : lab, cls: lg ? 'legal' : '', act: lg ? 'slot:H:' + i : '', id: see ? b.cid : '', tip: b.sealed ? '' : this.bayTip(pid, i), html: b.cid ? (see ? card(b.cid, { on: 1 }) : back('on')) + `<span class="rol">${this.bayName(i)}</span>` : '' });
     }
     if (i >= (m ? m[t].length : 3)) return this.shut(pid, t, i);
     const s = m && m[t][i], ov = t === 'W' && m && m.O[i];
@@ -283,8 +291,12 @@ export class Battle {
     if (this.mode === 'main') {
       if (c.type === 'mech') {
         if (!m) { if (!P.lostAny) A.push({ t: T('أنزلها ميكا رئيسية', 'Deploy as your Mech'), sub: this.price(id), ic: 'mech', at: ['M0'], fn: async () => { E.deployPrimary(G, 'p', hi); await this.onFx('deploy', { pid: 'p' }); await E.arrive(this.G, 'p'); } }); return A; }
-        const hf = P.hangar.findIndex((b) => !b.cid && !b.sealed);
-        A.push({ t: T('أرسلها إلى الهانجر', 'Station in the hangar'), sub: T('احتياطي يحل محل ميكاك إذا دُمّرت', 'A reserve that takes over if your Mech falls'), ic: 'mech', at: P.hangar.map((b, i) => (!b.cid && !b.sealed ? 'H' + i : '')).filter(Boolean), why: hf < 0 ? T('الهانجر ممتلئ', 'Hangar full') : null, fn: async () => { E.station(G, 'p', hi); sfx('install'); } });
+        const fb = P.hangar.map((b, i) => (!b.cid && !b.sealed ? i : -1)).filter((i) => i >= 0);
+        if (!fb.length) A.push({ t: T('أرسلها إلى الهانجر', 'Station in the hangar'), ic: 'mech', at: [], why: T('الهانجر ممتلئ', 'Hangar full') });
+        for (const i of fb) {
+          const o = i < 2 && P.hangar[1 - i], k = o && o.cid ? (C(o.cid).frame === c.frame ? 'same' : 'mixed') : null;
+          A.push({ t: E.isLaunchBay(i) ? T('إلى خانة الإنزال', 'To the Launch Bay') : T('إلى خانة الدعم', 'To the Support Bay'), sub: this.bayDoes(i, id) + (k ? ' · ' + this.pairText(k) : ''), ic: 'mech', at: ['H' + i], fn: async () => { E.station(G, 'p', hi, i); sfx('install'); } });
+        }
         A.push({ t: T('الحمها نواة دعم', 'Weld as a Support Core'), sub: `+${Math.min(3, c.sup[0])} ${T('أقصى هيكل (دون علاج)', 'max hull (no heal)')} · +${c.sup[1]} ${T('أقصى طاقة', 'max NRG')} · +${c.sup[2]} ${T('شحن', 'recharge')} · +${c.sup[3]} ${T('ضرر', 'dmg')}`, ic: 'link', at: ['M0'], why: m.cores.length >= 2 ? T('نواتان كحد أقصى', 'Two cores at most') : null, fn: async () => { E.weldCore(G, 'p', hi); sfx('boot'); this.fx2.ring(this.pos('p:M:0'), COL.cmd, 9); this.floatAt('p:M:0', T('نواة دعم', 'Support Core'), 'txt'); } });
         const cm = E.CMDS[c.cmd.id];
         if (cm.win === 'MAIN') A.push(this.cmdAct(hi, c));
@@ -393,7 +405,7 @@ export class Battle {
       case 'toss': return this.tossScene(oppName(this.o.opp), this.o.opp);
       case 'redraw': return this.options(T('لا ميكا في يدك', 'No Mech in your hand'), T('تُكشف اليد وتُسحب ست بطاقات جديدة', 'The hand is revealed and six new cards are drawn'), [{ v: true, ic: 'cards', t: T('اسحب يدًا جديدة', 'Draw a new hand'), k: COL.cmd }], { def: 0 });
       case 'confirmHand': this.hint(T('يدك جاهزة', 'Your hand is ready')); await this.ms(700); this.hint(null); return true;
-      case 'launch': return this.options(d.bays.length > 1 ? T('أي ميكا تنطلق من الهانجر؟', 'Which reserve launches?') : T('إطلاق الميكا الاحتياطية من الهانجر', 'Launch reserve from the hangar'), T('دُمّرت ميكاك الرئيسية، وتنطلق الاحتياطية لتحلّ محلها', 'Your Primary fell; this reserve launches to replace it'), d.bays.map((i) => ({ v: i, id: P.hangar[i].cid, t: esc(N(P.hangar[i].cid)), sub: [this.statLine(P.hangar[i].cid), this.price(P.hangar[i].cid)].filter(Boolean).join(' · ') })), { ic: 'mech', def: 0 });
+      case 'launch': return this.options(d.bays.length > 1 ? T('أي ميكا تنطلق من الهانجر؟', 'Which reserve launches?') : T('إطلاق الميكا الاحتياطية من الهانجر', 'Launch reserve from the hangar'), T('دُمّرت ميكاك الرئيسية، وتنطلق الاحتياطية لتحلّ محلها', 'Your Primary fell; this reserve launches to replace it'), d.bays.map((i) => ({ v: i, id: P.hangar[i].cid, t: esc(N(P.hangar[i].cid)), sub: [this.statLine(P.hangar[i].cid), this.price(P.hangar[i].cid), E.isLaunchBay(i) ? T(`خانة الإنزال: حاجز ${E.BAY_N.launchBar} و+${E.BAY_N.launchNrg} طاقة`, `Launch Bay: ${E.BAY_N.launchBar}-point barrier, +${E.BAY_N.launchNrg} energy`) : ''].filter(Boolean).join(' · ') })), { ic: 'mech', def: 0 });
       case 'replaceHand': return this.options(d.indices.length > 1 ? T('اختر الميكا البديلة من يدك', 'Choose a replacement Mech from your hand') : T('إنزال الميكا البديلة من يدك', 'Deploy replacement Mech from your hand'), T('دُمّرت ميكاك الرئيسية والهانجر فارغ، فتدخل ميكا من يدك بدلًا منها', 'Your Primary fell and the hangar is empty; a Mech from your hand deploys next'), d.indices.map((i) => ({ v: i, id: P.hand[i], t: esc(N(P.hand[i])), sub: [this.statLine(P.hand[i]), this.price(P.hand[i])].filter(Boolean).join(' · ') })), { ic: 'mech', def: 0 });
       case 'rebootHold': return this.options(`${T('المفاعل', 'Reactor')} ${d.nrg}/${d.max}`, T('العودة الآن تعيد الأسلحة، والبقاء يواصل الشحن', 'Coming back restores the weapons, staying offline keeps charging'), [{ v: false, ic: 'play', t: T('عُد الآن', 'Come back online'), sub: d.nrg < E.leastCost(G, 'p') ? T('لكن طاقتك لا تكفي أي هجوم بعد', 'But your energy covers no attack yet') : T('الأسلحة جاهزة هذا الدور', 'Weapons ready this turn'), k: COL.S }, { v: true, ic: 'reboot', t: T('واصل الشحن', 'Keep charging'), sub: T('لا هجوم هذا الدور', 'No attack this turn'), k: COL.cmd }], { ic: 'reboot' });
       /* asked as the turn ends. No window unless the energy left covers no attack next turn; the button has said the rest */

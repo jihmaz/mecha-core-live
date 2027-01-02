@@ -2919,7 +2919,7 @@
       "ax": "counterbattery",
       "abs": 4,
       "cost": 2,
-      "text": "ON HIT by a Ballistic weapon, if it survives: each of your active Ballistic weapons fires a free return shot for 1 damage."
+      "text": "ON EVERY SHOT from a Ballistic weapon that it survives: each of your active Ballistic weapons fires a free return shot for 1 damage."
     },
     {
       "id": "a_abrasive",
@@ -2931,7 +2931,7 @@
       "ax": "abrasive",
       "abs": 5,
       "cost": 2,
-      "text": "ON HIT: strips 1 extra durability from the weapon that struck it."
+      "text": "ON EVERY SHOT that hits it: strips 1 extra durability from the weapon that struck it."
     },
     {
       "id": "a_cryovent",
@@ -2955,7 +2955,7 @@
       "ax": "inductive",
       "abs": 3,
       "cost": 2,
-      "text": "ON HIT by Energy: no integrity is lost — instead your reactor charges +2 NRG."
+      "text": "ON EVERY SHOT of Energy: no integrity is lost — instead your reactor charges +2 NRG."
     },
     {
       "id": "a_piezo",
@@ -2967,7 +2967,7 @@
       "ax": "piezo",
       "abs": 4,
       "cost": 2,
-      "text": "ON HIT, if it survives: your reactor gains +1 NRG."
+      "text": "ON EVERY SHOT it survives: your reactor gains +1 NRG."
     },
     {
       "id": "a_copper",
@@ -3471,7 +3471,7 @@
       "ax": "ghostleech",
       "abs": 5,
       "cost": 1,
-      "text": "ON HIT while intact: drains 1 NRG from the attacker (unless charging) and adds +1 NRG to your reactor."
+      "text": "ON EVERY SHOT it survives: drains 1 NRG from the attacker (unless charging) and adds +1 NRG to your reactor."
     },
     {
       "id": "a_eclipse_shell",

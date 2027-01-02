@@ -408,6 +408,11 @@ Nanite Synthesis: +1 hull.|تخليق نانوي: +1 هيكل.
 {} loots the broken plate and draws a card.|[1]: حطّمت صفيحة وسحبت بطاقة.
 {} takes a trophy: +{} hull.|[1]: أسقطت ميكا، +[2] هيكل.
 Corrosion Mist strips plating.|ضباب التآكل يقشر الدروع.
+Launch Bay: +{} NRG and a {}-point barrier.|خانة الإنزال: +[1] طاقة وحاجز يمتص [PA:2].
+Emergency salvage: the parked reserves are stripped for {}, +{} hull and +{} NRG.|تفكيك الطوارئ: الميكا المركونة دعمت [1] بـ+[2] هيكل و+[3] طاقة.
+Hangar pair of one class: +{} max NRG.|خانتا الهانجر من فئة واحدة: +[1] طاقة قصوى.
+Hangar pair broken: −{} max NRG.|لم تعد خانتا الهانجر من فئة واحدة: −[1] طاقة قصوى.
+Mixed hangar pair: this upgrade costs 1 NRG less.|خانتا الهانجر من فئتين: هذه الترقية أرخص 1 طاقة.
 Hangar repair crew: +1 hull ({}/5).|طاقم الهانجر: +1 هيكل ([1]/5).
 {} stays dormant (needs {} NRG).|[1] ساكن (يحتاج [2] طاقة).
 Stance controls locked.|الوضعية مقفلة.
