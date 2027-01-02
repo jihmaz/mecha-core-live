@@ -19,7 +19,7 @@ export function title(el, _, go) {
   const m = (a, i, t, s, c = '') => (a.startsWith('go:') && !READY.has(a.slice(3)) ? `<button disabled class="soon">${ic(i)}<span>${t}<small>${T('قيد البناء', 'In the works')}</small></span></button>` : `<button data-a="${a}" class="hoversfx ${c}">${ic(i)}<span>${t}<small>${s}</small></span></button>`), hero = ([id, y], c = '', im = large(id)) => `<i class="hr ${c}" data-id="${id}" style="background-image:${im};background-position:50% ${y}%"></i>`;
   el.innerHTML = `<div class="felt"></div><div class="hrs">${hero(HERO[h])}</div><i class="hr-l"></i><button class="hr-n" data-a="who" data-quiet="1">${ic('mech')} <span></span></button>
   <div class="title"><div class="logo">${isAr() ? LOGO + LOGO_AR : LOGO2}</div><p class="logo-s">${T('لعبة بطاقات الميكا القتالية', 'The mech battle card game')}</p><nav class="mm">
-  ${m('go:quick', 'swords', T('مبارزة سريعة', 'Quick duel'), T('اختر خصمك وابدأ فورًا', 'Pick an opponent and play'), 'big')}
+  ${m('go:quick', 'swords', T('مبارزة سريعة', 'Quick duel'), T('اختر خصمك وابدأ فورًا', 'Pick an opponent and play'))}
   ${m('go:campaign', 'map', T('الحملة', 'Campaign'), `${Object.values(S.prog).filter((x) => x.w > 0).length} / ${E.OPPS.length} ${T('خصمًا هزمتهم', 'opponents beaten')}`)}
   ${m('go:league', 'trophy', T('الدوري', 'League'), T('اثنا عشر قائدًا وكأس واحدة', 'Twelve commanders, one cup'))}
   ${m('go:deck', 'cards', T('مجموعتي', 'My deck'), `${S.deck.length} / 30 ${T('بطاقة', 'cards')}`)}

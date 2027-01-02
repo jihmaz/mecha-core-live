@@ -21,7 +21,7 @@ export function title(el, _, go) {
   el.innerHTML = `<div class="felt"></div><div class="hrs">${hero(HERO[h])}</div><i class="hr-l"></i><button class="hr-n" data-a="who" data-quiet="1">${ic('mech')} <span></span></button>
   <div class="tl5"><button class="tool" data-a="lang">${isAr() ? 'EN' : 'ع'}</button><button class="tool" data-a="look" aria-label="${SET.look === 'dark' ? T('نهاري', 'Day') : T('داكن', 'Dark')}">${ic('sun')}</button>${canFull() ? `<button class="tool" data-a="full" aria-label="${T('ملء الشاشة', 'Full screen')}">${ic('full')}</button>` : ''}<span class="lv5">${ic('star')} <b class="num">${levelOf(S.xp)}</b></span></div>
   <div class="title"><div class="logo">${LOGO}</div><nav class="mm">
-  ${m('go:quick', 'swords', T('مبارزة سريعة', 'Quick duel'), T('اختر خصمك وابدأ فورًا', 'Pick an opponent and play'), 'big')}
+  ${m('go:quick', 'swords', T('مبارزة سريعة', 'Quick duel'), T('اختر خصمك وابدأ فورًا', 'Pick an opponent and play'))}
   ${m('go:campaign', 'map', T('الحملة', 'Campaign'), `${won} / ${E.OPPS.length} ${T('هزمتهم', 'beaten')}`)}
   ${m('go:league', 'trophy', T('الدوري', 'League'), S.lg ? T('دوري جارٍ', 'In progress') : T('12 قائدًا', '12 commanders'))}
   ${m('go:deck', 'cards', T('مجموعتي', 'My deck'), `<span class="num">${S.deck.length}/30</span>`)}
