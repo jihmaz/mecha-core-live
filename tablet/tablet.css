@@ -17,27 +17,6 @@
   .turn { display: none !important; }
 }
 
-/* Subtle non-blocking hint in portrait orientation on tablets. */
-.tab-turn-hint {
-  display: none;
-  position: fixed;
-  top: max(.5rem, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 70;
-  pointer-events: none;
-  background: rgba(20, 23, 29, .86);
-  color: #eef2f7;
-  border: 1px solid #ffffff26;
-  border-top: 2px solid var(--or);
-  padding: .32rem 1rem;
-  font: 600 .95rem/1.35 Plex, sans-serif;
-  white-space: nowrap;
-}
-@media (orientation: portrait) and (min-width: 600px) {
-  .tab-turn-hint { display: block; }
-}
-
 /* Base touch feel for tablets */
 html.tab-ed {
   touch-action: manipulation;
@@ -125,7 +104,9 @@ html.tab-ed .who.p {
   inset-inline-end: 1.4rem;
   bottom: 1.4rem;
 }
+/* wider for the enemy: its name stands beside its points, never under them */
 html.tab-ed .who.e {
+  width: 24.4rem;
   inset-inline-start: 1.4rem;
   top: 1.4rem;
 }
@@ -136,7 +117,10 @@ html.tab-ed .who .wn {
   inset-inline-start: 7.4rem;
   top: .65rem;
   font-size: 1.18rem;
-  max-width: 10rem;
+  max-width: 7.6rem;
+}
+html.tab-ed .who.e .wn {
+  max-width: 11.6rem;
 }
 html.tab-ed .who .pts {
   inset-inline-end: 1.1rem;
@@ -195,6 +179,7 @@ html.tab-ed .acts .act.a-off:only-child {
 
 /* Balanced hand fan: large enough for touch while clearing both corner HUD plates */
 html.tab-ed .hand .card {
+  touch-action: none; /* a finger drags the card; the browser must not take it for a scroll */
   font-size: 1.24rem;
   top: -14.2rem;
 }
@@ -462,3 +447,117 @@ html.tab-ed .rules-m p {
   font-size: 1.18rem;
   line-height: 1.75;
 }
+
+/* ---------- The table held upright (tablet.js lays the zones and sets --tk, --mid, --half) ---------- */
+html.tab-up:has(#bt) {
+  font-size: calc(100vw / 84) !important;
+}
+html.tab-up #bt {
+  left: 0;
+  top: 0;
+  width: 84rem;
+  height: var(--H);
+  margin: 0;
+}
+html.tab-up #bt .board {
+  background: none;
+}
+html.tab-up #bt .wd {
+  z-index: 1; /* over the two halves drawn below */
+  transform: scale(var(--tk)) translateX(672px) !important;
+}
+/* the two halves of the deck */
+html.tab-up #bt .board::before,
+html.tab-up #bt .board::after {
+  inset: auto .5rem;
+  opacity: 1;
+  filter: none;
+  height: calc(var(--half) + 1.5rem);
+  background: linear-gradient(#dfe8f1, #cfdae7);
+  box-shadow: inset 0 0 0 .1rem #ffffffb0, 0 .5rem 1.6rem #24364f40;
+}
+html.tab-up #bt .board::before {
+  bottom: calc(100% - var(--mid) + 1.5rem);
+  border-top: .5rem solid var(--bl);
+  clip-path: polygon(2.4rem 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 0 100%, 0 2.4rem);
+}
+html.tab-up #bt .board::after {
+  top: calc(var(--mid) + 1.5rem);
+  border-bottom: .5rem solid var(--or);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4rem), calc(100% - 2.4rem) 100%, 2.4rem 100%, 0 calc(100% - 2.4rem));
+}
+html.tab-up[data-look="dark"] #bt .board::before,
+html.tab-up[data-look="dark"] #bt .board::after {
+  background: linear-gradient(#2a3648, #212c3c);
+  box-shadow: inset 0 0 0 .1rem #ffffff24;
+}
+/* the desktop picture has the empty bays painted on it; here they are drawn */
+html.tab-up #bt .slot .zl {
+  opacity: 1;
+  color: #5c6b8099;
+  border: 1.5px solid #8fa2b8;
+  border-radius: 5px;
+  background: #ffffff2e;
+}
+html.tab-up #bt .half.e .slot.M .zl { border-color: #6f9bf0; }
+html.tab-up #bt .half.p .slot.M .zl { border-color: #ee9a68; }
+html.tab-up[data-look="dark"] #bt .slot .zl {
+  color: #b9c6d699;
+  border-color: #5d6d84;
+  background: #ffffff0a;
+}
+/* what stood on the middle line of the wide table */
+html.tab-up #bt .hint { top: calc(var(--mid) - 1.05rem); }
+html.tab-up #bt .mid { top: calc(var(--mid) - .95rem); }
+html.tab-up #bt .xz { top: calc(var(--mid) - 2.7rem); }
+html.tab-up #bt .banner { top: calc(var(--mid) - 3.7rem); }
+/* the row between the table and the hand: you, your orders, the next step */
+html.tab-up #bt .who.p { bottom: 16.2rem; }
+html.tab-up #bt .go {
+  bottom: 16.2rem;
+  width: 17rem;
+  height: 6.4rem;
+}
+html.tab-up #bt .go span { font-size: 1.85rem; }
+html.tab-up #bt .acts {
+  bottom: 16.2rem;
+  inset-inline: 19.2rem 22.4rem;
+  width: auto;
+  display: flex;
+  align-items: stretch;
+  gap: .4rem;
+}
+html.tab-up #bt .acts .act {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: .15rem;
+  height: 6.4rem;
+  min-height: 0;
+  padding: .3rem;
+  font-size: 1.15rem;
+}
+html.tab-up #bt .acts .act .ai { font-size: 1.6rem; }
+html.tab-up #bt .acts .act .at { flex-wrap: wrap; justify-content: center; gap: .1rem .4rem; }
+/* windows that were measured for a 120rem wide table */
+html.tab-up #bt .dock:not(.own) { max-width: 80rem; }
+html.tab-up #bt .dock .opts { max-width: 76rem; max-height: 62rem; }
+html.tab-up #bt .dock .sub { max-width: 70rem; }
+html.tab-up #bt .insp { top: 12rem; }
+html.tab-up #bt .logp { top: 11rem; bottom: 25rem; }
+html.tab-up:has(#bt) .dlg-in { max-width: 80rem; }
+html.tab-up:has(#bt) .dlg-in .grid { width: auto !important; max-height: 90rem !important; }
+/* the coin toss is a wide scene: drawn smaller, centred, and carried to the top and bottom edges */
+html.tab-up #bt .toss {
+  zoom: .7;
+  inset: -20rem -40rem;
+}
+html.tab-up #bt .toss .ts-i { top: calc(50% - 35.75rem); }
+html.tab-up #bt .toss .ts-n { bottom: calc(50% - 30.2rem); }
+html.tab-up #bt .toss .ts-l { transform: skewX(var(--sk)); }
+html.tab-up #bt .toss.wl .ts-l { transform: translateX(112rem) skewX(var(--sk)); }
+html.tab-up #bt .toss.wr .ts-l { transform: translateX(-112rem) skewX(var(--sk)); }
+html.tab-up:has(#bt) .detail { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; }
+html.tab-up:has(#bt) .d-body { max-height: 60rem; }
+/* the end of the match: the words stand on a dark plate, the picture behind them is bright when it fills the height */
+html.tab-up .fin .fin-t { background: #0b0f16e6; padding: 1.8rem 2.6rem 2.2rem; clip-path: var(--ch); }
