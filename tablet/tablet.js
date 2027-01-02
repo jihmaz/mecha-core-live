@@ -94,3 +94,10 @@ addEventListener('resize', tagSize, true);
     if (held) { held = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
 })();
+
+/* a finger has no pointer to follow: the row under it turns orange while it is held */
+(() => {
+  const clear = () => document.querySelectorAll('.mm button.press').forEach((b) => b.classList.remove('press'));
+  document.addEventListener('pointerdown', (e) => { clear(); const b = e.target.closest && e.target.closest('.title .mm button'); if (b) b.classList.add('press'); }, true);
+  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, clear, true);
+})();

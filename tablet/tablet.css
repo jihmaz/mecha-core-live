@@ -478,19 +478,20 @@ html.tab-up #bt .board::after {
 }
 html.tab-up #bt .board::before {
   bottom: calc(100% - var(--mid) + 1.5rem);
-  border-top: .5rem solid var(--bl);
+  border-top: .5rem solid var(--or);
   clip-path: polygon(2.4rem 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 0 100%, 0 2.4rem);
 }
 html.tab-up #bt .board::after {
   top: calc(var(--mid) + 1.5rem);
-  border-bottom: .5rem solid var(--or);
+  border-bottom: .5rem solid var(--bl);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4rem), calc(100% - 2.4rem) 100%, 2.4rem 100%, 0 calc(100% - 2.4rem));
 }
 html.tab-up[data-look="dark"] #bt .board::before,
 html.tab-up[data-look="dark"] #bt .board::after {
-  background: linear-gradient(#2a3648, #212c3c);
   box-shadow: inset 0 0 0 .1rem #ffffff24;
 }
+html.tab-up[data-look="dark"] #bt .board::before { background: linear-gradient(#4a3226, #38271f); }
+html.tab-up[data-look="dark"] #bt .board::after { background: linear-gradient(#223252, #1c2740); }
 /* the desktop picture has the empty bays painted on it; here they are drawn */
 html.tab-up #bt .slot .zl {
   opacity: 1;
@@ -499,8 +500,8 @@ html.tab-up #bt .slot .zl {
   border-radius: 5px;
   background: #ffffff2e;
 }
-html.tab-up #bt .half.e .slot.M .zl { border-color: #6f9bf0; }
-html.tab-up #bt .half.p .slot.M .zl { border-color: #ee9a68; }
+html.tab-up #bt .half.e .slot.M .zl { border-color: #ee9a68; }
+html.tab-up #bt .half.p .slot.M .zl { border-color: #6f9bf0; }
 html.tab-up[data-look="dark"] #bt .slot .zl {
   color: #b9c6d699;
   border-color: #5d6d84;
@@ -561,3 +562,33 @@ html.tab-up:has(#bt) .detail { grid-template-columns: auto minmax(0, 1fr); gap: 
 html.tab-up:has(#bt) .d-body { max-height: 60rem; }
 /* the end of the match: the words stand on a dark plate, the picture behind them is bright when it fills the height */
 html.tab-up .fin .fin-t { background: #0b0f16e6; padding: 1.8rem 2.6rem 2.2rem; clip-path: var(--ch); }
+
+/* the table pictures with your half blue and the opponent's orange (the colours are painted into them) */
+html.tab-ed .board { background-image: url(../tablet/field/deck.webp); }
+html.tab-ed .felt { background-image: url(../tablet/field/deck.webp); }
+html.tab-ed .sky { background-image: url(../tablet/field/deck.webp); }
+html.tab-ed[data-look="dark"] .board,
+html.tab-ed[data-look="dark"] .felt,
+html.tab-ed[data-look="dark"] .sky { background-image: url(../tablet/field/deck-n.webp); }
+html.tab-up #bt .board { background-image: none; }
+
+/* ---------- the approved menu (plate.css) laid for tablet sizes ---------- */
+html.tab-ed body .title { inset-inline-start: 0; top: 15rem; width: 40rem; }
+html.tab-ed body .title .logo { position: absolute; bottom: calc(100% + 1.6rem); inset-inline-start: 4rem; height: 9rem; }
+html.tab-ed body .title .mcl-l { width: 27rem; }
+html.tab-ed body .scr .title .mm { width: 100%; margin: 0; }
+html.tab-ed body .scr .title .mm button { height: 5.6rem; font-size: 1.6rem; padding-inline-start: 4rem !important; }
+html.tab-ed body .scr .title .mm button small { font-size: 1rem; }
+html.tab-ed.tab-7 body .title { top: 11.6rem; }
+html.tab-ed.tab-7 body .title .logo { height: 7rem; bottom: calc(100% + 1.2rem); }
+html.tab-ed.tab-7 body .title .mcl-l { width: 22rem; }
+html.tab-ed.tab-7 body .scr .title .mm button { height: 4.8rem; font-size: 1.45rem; }
+html.tab-ed.tab-7 body .foot { bottom: .5rem; }
+@media (orientation: portrait) {
+  html.tab-ed body .title { left: 0; right: 0; transform: none; width: 100%; top: 59%; }
+  html.tab-ed body .title .logo { left: 0; right: 0; inset-inline: 0; align-items: center; height: 8.4rem; bottom: calc(100% + 2rem); }
+  html.tab-ed body .scr .title .mm { display: flex; flex-direction: column; clip-path: none; }
+  html.tab-ed body .scr .title .mm button { height: 5rem; font-size: 1.6rem; padding-inline: 5rem !important; }
+}
+html.tab-ed body .scr .title .mm button.press { background: var(--or) !important; color: #fff !important; }
+html.tab-ed body .scr .title .mm button.press :is(small, .gi) { color: #fff !important; }
